@@ -7,6 +7,8 @@
   <array>
     <string>/usr/bin/python3</string>
     <string>/PATH/TO/kitchen-hub/server.py</string>
+    <!-- Deliberate LAN exposure. Change to 127.0.0.1 for local-only access. -->
+    <string>--bind</string><string>0.0.0.0</string>
     <string>--port</string><string>8787</string>
   </array>
   <key>WorkingDirectory</key><string>/PATH/TO/kitchen-hub</string>

@@ -1,0 +1,3 @@
+# Core runtime dependency. Keep the 2.x line for Python 3.9 compatibility.
+python-dateutil==2.9.0.post0
+defusedxml==0.7.1

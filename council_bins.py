@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
-"""Fetch and parse the council household bin collections for a future kitchen-hub integration.
+"""Fetch and parse a council household bin-collection page.
 
 Used by the kitchen hub (hub_data.build). The UPRN is read from config only and
 must never appear in data.json, HTML, logs, or healthz.
 
-Design for the live hub (when approved):
+Privacy design:
   * Server-side fetch of the official per-property HTML page.
   * Cache the *parsed* result for about 12 hours (not the raw HTML: the official
     page includes the property address, which must not be written to the cache,
     data.json, or the served page).
   * If the fetch or parse fails, fall back to bin events already in the family
     calendar, and label the source honestly.
-  * The UPRN lives in a config file, not in page HTML, and must not be stored
-    in the bot memory or the vault.
+  * The UPRN lives only in ignored local config, never in served or committed data.
 
-The official page (checked 13 Nov 2026) has no documented JSON/ICS API. This
-parser reads the ``widget-bin-collections`` table (Service + Date columns,
-dates like "20th November 2026"). That markup has changed before and can change
-again; a failed parse must not invent dates.
+The generic parser expects a ``widget-bin-collections`` table with Service and
+Date columns. Council markup varies and can change; a failed parse must not
+invent dates. Adapt and test it locally for your authority.
 """
 from __future__ import annotations
 
@@ -26,6 +24,7 @@ import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 from html import unescape
@@ -362,6 +361,9 @@ def config_from_hub(cfg, here):
 
 def fetch_html(cfg: Dict[str, Any], timeout: int = 20) -> str:
     url = config_url(cfg)
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise BinsError("only HTTP(S) council lookup URLs are allowed")
     ua = cfg.get("user_agent") or DEFAULT_UA
     req = urllib.request.Request(
         url,
@@ -373,7 +375,7 @@ def fetch_html(cfg: Dict[str, Any], timeout: int = 20) -> str:
         method="GET",
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
             status = getattr(resp, "status", None) or resp.getcode()
             if status != 200:
                 raise BinsError("the council lookup HTTP %s" % status)

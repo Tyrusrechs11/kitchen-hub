@@ -1,26 +1,19 @@
 #!/usr/bin/env python3
-"""the school Parents' Calendar helper for the kitchen hub.
+"""Public school iCalendar helper for Kitchen Hub.
 
 Fetches the official public ICS feed, classifies events for the kitchen panel,
 caches for 12 hours, and falls back to the last good cache if a fetch fails.
 The 60-second data rebuild never fetches — it only reads the last-good cache
 and recomputes the end-of-term window and day counts for today.
 
-Source:
-  ICS  https://example.invalid/school-calendar.ics
-  HTML https://example.invalid/school-calendar
-
-Week A / Week B timetable markers and PTFA meetings are dropped (too noisy for the kitchen).
+The example source is intentionally invalid and must be configured locally.
+Week A / Week B timetable markers and parent-association meetings are dropped.
 The window runs through the feed's next "End of Term" event, inclusive. When that day
 passes, it rolls forward to the following End of Term. If no such event is found, fall back
 to 30 days. Same-day items are merged, consecutive INSET days are collapsed, and a shorter
 event inside a same-kind range (e.g. HE Fair in Careers Fortnight) is folded into that row.
 Official titles are slightly shortened for the kitchen.
-Sports/clubs is a separate calendar (calid=3) and is not included here.
-No login is required. Do not use Arbor.
-
 The HTTP server does not serve this file or the cache.
-No login is required. Do not use Arbor.
 """
 from __future__ import print_function
 
@@ -29,6 +22,7 @@ import os
 import re
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from collections import Counter
 from datetime import date, datetime, timedelta
@@ -356,8 +350,11 @@ def to_items(events, today=None, lookahead_days=None, horizon=None):
 
 
 def fetch_ics(url=ICS_URL, timeout=FETCH_TIMEOUT):
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("only HTTP(S) calendar URLs are allowed")
     req = urllib.request.Request(url, headers={"User-Agent": "KitchenHub/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
         raw = resp.read()
         ctype = (resp.headers.get("Content-Type") or "").lower()
     text = raw.decode("utf-8", errors="replace")

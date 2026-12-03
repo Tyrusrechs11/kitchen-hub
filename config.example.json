@@ -66,9 +66,9 @@
     "sun": true,
     "moon": true,
     "air": true,
-    "trains": true,
+    "trains": false,
     "channels": false,
-    "school": true
+    "school": false
   },
   "trains": {
     "_help": "Copy into config.json (gitignored) and replace every placeholder. Real stop ids, CRS codes and operator codes identify a place, so they do not belong in this example.",
@@ -77,6 +77,9 @@
     "line": "LINE_ID",
     "_line_help": "Metro feed line id. LINE_ID is fake. For a TfL feed, use that feed's own line id.",
     "crs": "HOME_STATION",
+    "tfl_app_id": "",
+    "tfl_app_key_file": "~/.config/kitchen-hub/tfl-app-key",
+    "_tfl_auth_help": "Optional TfL credentials. Keep the key in the external file or TFL_APP_KEY environment variable, never in this JSON file if it may be shared.",
     "ldb_key_file": "~/.config/kitchen-hub/ldb-consumer-key",
     "ldb_url": "https://api1.raildata.org.uk/1010-live-departure-board-dep1_2/LDBWS/api/20220120/GetDepBoardWithDetails/{CRS}",
     "_ldb_url_help": "Public national departure-board URL. {CRS} is replaced with trains.crs.",

@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-"""Kitchen hub data layer (stdlib + python-dateutil, Python 3.9 compatible).
+"""Kitchen Hub data layer (stdlib + python-dateutil, Python 3.9 compatible).
 
-Ported from the the household newspaper pipeline (parse_calendar.py, render.classify/people_and_title,
-gather_web.py, tv/build_tv.py) so the hub runs on the Mac mini without the box.
-Never outputs event locations/addresses; 'surprise'/'gift' titles -> 'Private plan'.
+Never outputs event locations or addresses; titles containing surprise/gift
+are replaced by "Private plan".
 """
-import html, json, re, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import html, json, os, re, urllib.parse, urllib.request
+from defusedxml import ElementTree as ET
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -66,24 +66,25 @@ def fix_rrule(rule, dtstart=None):
 
 def load_raw(path):
     rows, errors = [], []
-    for line in open(path, encoding="utf-8", errors="replace"):
-        line = line.rstrip("\n")
-        if not line:
-            continue
-        p = line.split(US)
-        if p[0] == "ERROR":
-            errors.append(p[1:]); continue
-        if len(p) < 8 or not p[2]:
-            continue
-        cal, title, s, e, ad, loc, rr, uid = p[:8]
-        try:
-            st = datetime.fromisoformat(s)
-            en = datetime.fromisoformat(e) if e else st
-        except ValueError:
-            continue
-        # location (p[5]) is deliberately dropped: never shown on the kitchen screen
-        rows.append(dict(calendar=cal, title=title.strip(), start=st, end=en,
-                         all_day=(ad == "true"), rrule=rr.strip(), uid=uid))
+    with open(path, encoding="utf-8", errors="replace") as source:
+        for line in source:
+            line = line.rstrip("\n")
+            if not line:
+                continue
+            p = line.split(US)
+            if p[0] == "ERROR":
+                errors.append(p[1:]); continue
+            if len(p) < 8 or not p[2]:
+                continue
+            cal, title, s, e, ad, loc, rr, uid = p[:8]
+            try:
+                st = datetime.fromisoformat(s)
+                en = datetime.fromisoformat(e) if e else st
+            except ValueError:
+                continue
+            # location (p[5]) is deliberately dropped: never shown on the kitchen screen
+            rows.append(dict(calendar=cal, title=title.strip(), start=st, end=en,
+                             all_day=(ad == "true"), rrule=rr.strip(), uid=uid))
     return rows, errors
 
 
@@ -224,10 +225,13 @@ def item(ev, who=False):
 
 # ---------------------------------------------------------------- weather + news (from gather_web.py)
 def get(url, timeout=20, headers=None):
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("only HTTP(S) feed URLs are allowed")
     h = dict(UA)
     if headers:
         h.update(headers)
-    with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout) as r:  # nosec B310
         return r.read()
 
 
@@ -654,6 +658,7 @@ def train_cfg(cfg):
              crs="HOME_STATION",
              ldb_key_file=str(Path.home() / ".config/kitchen-hub/ldb-consumer-key"),
              ldb_url="https://api1.raildata.org.uk/1010-live-departure-board-dep1_2/LDBWS/api/20220120/GetDepBoardWithDetails/{CRS}",
+             tfl_app_id="", tfl_app_key_file="",
              london_label="Eastbound", west_label="Westbound",
              east_crs=[], west_crs=[], exclude_crs=[],
              metro_operator="Metro", rail_operator="Rail",
@@ -686,6 +691,23 @@ def _ldb_key(tc):
     if not key:
         raise ValueError("LDB key file empty")
     return key
+
+
+def _tfl_url(path, tc):
+    """Build a TfL URL with optional credentials kept in env/a local file."""
+    params = {}
+    app_id = os.environ.get("TFL_APP_ID") or str(tc.get("tfl_app_id") or "").strip()
+    key = os.environ.get("TFL_APP_KEY") or ""
+    key_path = str(tc.get("tfl_app_key_file") or "").strip()
+    if not key and key_path:
+        p = Path(key_path).expanduser()
+        if p.is_file():
+            key = p.read_text().strip()
+    if app_id:
+        params["app_id"] = app_id
+    if key:
+        params["app_key"] = key
+    return "https://api.tfl.gov.uk/" + path + (("?" if "?" not in path else "&") + urllib.parse.urlencode(params) if params else "")
 
 
 def _hm_local(hm, n):
@@ -765,7 +787,12 @@ def _dedupe_key(item):
 
 
 def _fetch_tfl_trains(tc, n, until):
-    rows = json.loads(get("https://api.tfl.gov.uk/StopPoint/%s/ArrivalDepartures?lineIds=%s" % (tc["stop"], tc["line"])))
+    path = "StopPoint/%s/ArrivalDepartures?lineIds=%s" % (
+        urllib.parse.quote(str(tc["stop"])), urllib.parse.quote(str(tc["line"])))
+    try:
+        rows = json.loads(get(_tfl_url(path, tc)))
+    except Exception as exc:
+        raise RuntimeError("TfL arrivals request failed") from exc
     out = dict(london=[], west=[])
     for r in rows:
         sch, est = r.get("scheduledTimeOfDeparture"), r.get("estimatedTimeOfDeparture") or r.get("scheduledTimeOfDeparture")
@@ -878,7 +905,7 @@ def fetch_trains(cfg):
         raise tfl_err
     status = None
     try:
-        ls = json.loads(get("https://api.tfl.gov.uk/Line/%s/Status" % tc["line"]))
+        ls = json.loads(get(_tfl_url("Line/%s/Status" % urllib.parse.quote(str(tc["line"])), tc)))
         status = ", ".join(sorted(set(s.get("statusSeverityDescription", "") for s in ls[0].get("lineStatuses", [])))) or None
     except Exception:
         pass

@@ -1,107 +1,110 @@
-# Kitchen family hub
+# Kitchen Hub
 
-A self-refreshing, **LAN-only** dashboard for a kitchen TV: today's family calendar, a rolling week, reminders, school dates, trains, headlines, weather, a message of the day, and light seasonal animations.
+A self-hosted, LAN-only dashboard for a kitchen TV or wall display. It combines a family calendar, rolling week, reminders, school dates, bins, weather, travel, headlines, a message of the day, and subtle seasonal effects in a 1920×1080 interface designed for older TV browsers.
 
-This copy is a **sanitised staging tree** prepared so the owner can create a *private* GitHub repository and review it. It is **not approved for a public release**. Example names (Parent A, Parent B, Child A, Child B), places (Hometown) and fixtures are synthetic. Live household details, addresses, property identifiers and API keys are not included.
+![Synthetic Kitchen Hub demo](docs/screenshot.png)
 
-![Synthetic demo of the kitchen hub](docs/screenshot.png)
+All people, events and places in this repository are synthetic. Household configuration, runtime data and secrets are deliberately excluded.
 
-## Features
+## What you need
 
-- 1920x1080 stage, scaled to the screen, designed to fit without scrolling (checked at 1280x800 as well as 1920x1080)
-- ES5 / flexbox only, so older TV browsers (for example webOS Chromium ~53) can render it
-- Live clock, weather, optional sun/moon/air tiles
-- Today & Tomorrow columns, coloured per person
-- Rolling 7-day week strip starting today, with **today highlighted** (amber outline) and a faint tint for tomorrow; a divider marks the start of a new week mid-strip
-- Week tiles show calendar events only; reminders and bills stay on the Notices card
-- Notices (reminders, school dates, birthdays), school calendar panel, headlines, optional train strip
-- Bins panel aligned with the Notices column; Message of the Day uses the remaining width
-- **Seasonal effects**: winter snow, spring petals, summer fireflies, autumn leaves; special days (Halloween, Bonfire Night, Easter, a birthday today); a small original inline-SVG character about once an hour
-- Last-good caches if a feed fails; the footer says so honestly
-- Daily self-reload of the HTML at 03:30 so CSS/JS updates arrive even without recasting
+You may already own everything required:
 
-## Requirements
+- A host that can run Python 3.9 or later.
+- A 1080p TV or monitor.
+- A private home network.
+- Either a browser connected directly by HDMI, or optionally a Chromecast running DashCast.
 
-- Python 3 (the live Mac deployment uses the system `/usr/bin/python3`)
-- A machine on your home LAN (typically a Mac, if you want Calendar, Reminders and Apple Notes)
-- Optional: a Chromecast and the [DashCast](https://github.com/stestagg/dashcast) receiver, plus a Python venv with `pychromecast` for `cast_hub.py`
-- Optional: a Rail Data Marketplace (or similar) key for national rail departures; TfL Open Data if you point the metro feed at it
+For Apple Calendar, Reminders and Notes integration, use a supported Mac. For a synthetic demo or non-Apple feeds, a Raspberry Pi 4/5, small Linux PC, NAS or always-on computer is sufficient. See [Hardware, software and services](docs/SELF_HOSTING.md) for complete recommendations and costs.
 
-## Quick start (demo, no live calendars)
+## Five-minute private demo
 
 ```bash
+git clone https://github.com/Tyrusrechs11/kitchen-hub.git
+cd kitchen-hub
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
 cp config.example.json config.json
 cp members.example.json members.json
 cp school_dates.example.json school_dates.json
 mkdir -p data logs
 cp fixtures/calendar_raw.example.txt data/calendar_raw.txt
-python3 server.py --port 8788 --bind 127.0.0.1 --no-gather
+python server.py --port 8788 --bind 127.0.0.1 --no-gather
 ```
 
-Open `http://127.0.0.1:8788/`. Stop the process when you are finished. Do not use the port your household already serves on.
+Open <http://127.0.0.1:8788/> on the same computer. This mode makes no calendar changes and does not expose the dashboard to your LAN.
 
-## Configuration
+## Put it on your home LAN
 
-Copy the example files and edit them locally (`config.json` and `members.json` are gitignored):
-
-- `location` — display name, coordinates and timezone for weather
-- `members` — display names, optional aliases, colours
-- `features` — toggles for sun, moon, air, trains, school
-- `trains` — stop ids, CRS codes, operator codes, direction labels (`london_label` / `west_label`, defaulting to Eastbound / Westbound) and commute windows. The example values (`STATION_A`, `LINE_ID`, `OP_A`) are fake. Put real ids and API keys only in gitignored `config.json` or in `ldb_key_file` outside the repo
-- `bins.uprn` — leave empty unless this file stays only on the home machine
-- `school_cal.url` — a public ICS if you have one; the example URL is a placeholder
-- `countdown.label` — text for the Christmas countdown chip (no hard-coded names)
-
-See also `.env.example`.
-
-## Running under launchd (macOS)
-
-Example job definitions are in `launchd/*.plist.example`. Copy them to `~/Library/LaunchAgents/`, replace `/PATH/TO/kitchen-hub` and `/PATH/TO/HOME` with real paths, then:
+Read [Self-hosting](docs/SELF_HOSTING.md) and [Privacy](PRIVACY.md) first. When you are ready, bind explicitly to your LAN interfaces:
 
 ```bash
-launchctl load ~/Library/LaunchAgents/com.example.kitchen-hub.plist
-launchctl load ~/Library/LaunchAgents/com.example.kitchen-cast.plist   # optional watchdog
-launchctl load ~/Library/LaunchAgents/com.example.kitchen-motd.plist   # optional 06:40 message update
+python server.py --bind 0.0.0.0 --port 8787
 ```
 
-`com.example.kitchen-hub` is KeepAlive and starts at login. `com.example.kitchen-cast` runs every five minutes and recasts only if the Chromecast is idle, or if DashCast is open but the hub has not seen a `data.json` poll recently. It must not interrupt another app (for example YouTube).
+The server rejects clients outside loopback, RFC1918, link-local and IPv6 private ranges. That check is a safety layer, not authentication. Do not port-forward it, place it behind an unauthenticated proxy or tunnel, or expose it to the public internet.
 
-## Chromecast / DashCast
+## Configure your household
+
+Copy the example files and edit only the ignored local copies:
+
+- `config.json` — location, feed and feature settings.
+- `members.json` — display names, aliases and colours.
+- `school_dates.json` — optional manually maintained school dates.
+- `.env` — optional local environment values; source it before starting.
+
+Never commit those files. Keep API keys in environment variables or files outside the repository. The example configuration uses placeholders and an empty council property identifier.
+
+For macOS Calendar integration, see [Apple integrations](docs/APPLE_INTEGRATIONS.md). The included calendar gatherer is read-only and writes only to the ignored `data/` directory.
+
+## Optional Chromecast support
 
 ```bash
-# venv recommended; on macOS, building it from /usr/bin/python3 helps with Local Network permission
-python3 -m venv venv
-./venv/bin/pip install pychromecast
-CC_TARGET=chromecast.example.internal HUB_URL=http://127.0.0.1:8787 ./venv/bin/python cast_hub.py --status
-# Cast now (interrupts whatever is on the TV — get agreement first):
-HUB_URL='http://HUB_HOST:8787/?v=YYYYMMDD-label' ./venv/bin/python cast_hub.py
+python -m pip install -r requirements-cast.txt
+CC_TARGET=chromecast.example.internal \
+  HUB_URL='http://HUB_HOST:8787/' \
+  .venv/bin/python cast_hub.py --status
 ```
 
-HTML and CSS changes on an already-open DashCast page often need a quit and relaunch with a cache-busting `?v=`, or they will appear at the 03:30 self-reload. A watchdog `load_url` into a running DashCast may not replace the page. Data changes (`data.json`) show on the next 60-second poll.
+Replace `HUB_HOST` with a private hostname or LAN address that the Chromecast can reach. Running `cast_hub.py` without `--status` changes what the TV is showing, so do that only with the household's agreement. A directly connected kiosk browser is simpler and more reliable than casting.
 
-## URL parameters
+## Features
 
-Useful for previews (the default is automatic):
+- Today and tomorrow columns plus a rolling seven-day strip.
+- Calendar events, reminders, school dates and birthdays.
+- Weather, air quality, headlines and optional train departures.
+- Council-bin integration where a compatible lookup is configured.
+- Apple Notes message-of-the-day and meals support on macOS.
+- Last-good caches and honest stale-data indicators.
+- No-scroll 1920×1080 stage with ES5/flexbox compatibility.
+- Seasonal effects and small inline-SVG characters with no external media assets.
 
-- `?season=winter|spring|summer|autumn`
-- `?special=halloween|bonfire|easter|birthday|christmas`
-- `?character=now` (optional `&who=robin|reindeer|bunny|crab|hedgehog|bat`)
-- `?effects=off`
-- `?snow=1` — force winter snow
+## Repository map
 
-## Project layout
+- `server.py` — local HTTP server and refresh loops.
+- `hub_data.py` — calendar shaping, privacy filtering and feed integration.
+- `static/index.html` — TV interface.
+- `bin/gather.sh` and `bin/read_calendar.applescript` — optional read-only macOS Calendar gatherer.
+- `family_reminders.py` and `bin/read_reminders_eventkit.swift` — optional reminders support.
+- `school_calendar.py` and `council_bins.py` — optional school and bins helpers.
+- `cast_hub.py` — optional Chromecast/DashCast helper.
+- `docs/SELF_HOSTING.md` — hardware, software, services and deployment guidance.
+- `docs/APPLE_INTEGRATIONS.md` — macOS permissions and helper setup.
 
-- `server.py` — stdlib HTTP server and refresh loops (`/`, `/data.json`, `/healthz`, `/cast-status`)
-- `hub_data.py` — calendar shaping, weather, trains, week strip, notices
-- `static/index.html` — the page
-- `cast_hub.py` — Chromecast helper (`--status`, `--watchdog`, or cast now)
-- `family_reminders.py`, `school_calendar.py`, `council_bins.py` — optional helpers
-- `CHANGELOG.md` — short feature summary (not a private deployment history)
+## Security and privacy
+
+Read [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md). The project intentionally does not serve configuration, cache or log files. Event locations are discarded and titles are scrubbed for URLs, UK postcodes and common street-address forms, but you should still review what your own calendars contain.
+
+## Development
+
+```bash
+python -m unittest discover -s tests -v
+python -m compileall -q .
+```
+
+Pull requests must use synthetic fixtures. Never submit real calendar exports, screenshots, hostnames, addresses, property identifiers or credentials.
 
 ## Licence
 
-See `LICENSE`. The owner has not yet chosen a licence; this tree is all rights reserved until they do.
-
-## Privacy and security
-
-Please read `PRIVACY.md` and `SECURITY.md` before you copy this anywhere, even into a private repository.
+[MIT](LICENSE)

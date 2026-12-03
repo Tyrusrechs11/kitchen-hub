@@ -20,7 +20,7 @@ Home address, postcode, council property id, calendar account identifiers,
 credentials, raw note bodies beyond the intended message-of-the-day line,
 and live snapshots of a real household's `data.json` or TV screenshots.
 
-This staging copy uses **synthetic** people (Parent A, Parent B, Child A,
+This repository uses **synthetic** people (Parent A, Parent B, Child A,
 Child B) and made-up calendar fixtures only.
 
 ## Display screenshots

@@ -3,9 +3,19 @@ config.json
 members.json
 school_dates.json
 .env
+.env.*
+!.env.example
 *.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
 *credentials*
 *secret*
+*.mobileprovision
 
 # Runtime
 data/*
@@ -26,6 +36,9 @@ __pycache__/
 .idea/
 .vscode/
 *.swp
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Local backups and unsanitised copies
 *.bak

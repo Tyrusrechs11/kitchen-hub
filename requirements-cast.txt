@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Optional Chromecast support, tested with DashCastController.
+PyChromecast==13.1.0

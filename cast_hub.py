@@ -111,8 +111,12 @@ def hub_poll_age(client):
     that local-only status endpoint.
     """
     url = CAST_STATUS_URL + "?" + urllib.parse.urlencode({"client": client})
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme not in ("http", "https") or parsed.hostname not in ("127.0.0.1", "::1", "localhost"):
+        log("WARN cast status endpoint must be loopback HTTP(S)")
+        return None
     try:
-        with urllib.request.urlopen(url, timeout=6) as r:
+        with urllib.request.urlopen(url, timeout=6) as r:  # nosec B310
             return json.load(r).get("age_s")
     except Exception as e:
         log("WARN hub poll status unavailable: %s: %s" % (type(e).__name__, e))

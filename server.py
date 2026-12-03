@@ -1,17 +1,15 @@
 #!/usr/bin/python3
-"""Kitchen hub server (Phase 1). LAN-only HTTP server + refresh loops, stdlib only (+dateutil via hub_data).
+"""Kitchen Hub LAN server and refresh loops (stdlib plus python-dateutil).
 
   GET /            -> static/index.html
   GET /data.json   -> live data (rebuilt every 60 s)
   GET /healthz     -> short status JSON
 Requests from non-private (non-LAN) addresses get 403. Run by LaunchAgent com.example.kitchen-hub.
 
-Refresh: calendar = gather.sh every 15 min (skipped 06:00-06:35 so the 06:14 the household newspaper
-gather is never disturbed, and skipped if another gather is already running); weather 30 min;
-news + Sky live id 60 min; Message of the Day (Apple Notes, read-only via read_motd.applescript) every
-5 min, also skipped 06:00-06:35; the school school calendar ICS every 12 hours (12s cap, last-good cache, skipped 06:00-06:35). v2 (30 Oct 2026, each switchable in config.json "features"): air quality hourly
-(Open-Meteo), metro departures every 2 min but ONLY inside the commute windows (TfL), live channel ids for the
-Channel button hourly with the news. Usage: server.py [--port 8787] [--no-gather] [--once OUT.json]
+Refresh: calendar every 15 minutes; weather every 30 minutes; news and air
+hourly; Notes every five minutes; school calendar every 12 hours; transport
+only inside configured commute windows. Set HUB_QUIET_WINDOW=HH:MM-HH:MM if
+another local job needs an exclusive maintenance window.
 """
 import argparse, ipaddress, json, os, re, signal, subprocess, sys, threading, time, traceback
 from datetime import datetime, timedelta
@@ -36,6 +34,7 @@ NOTE_SCRIPT = HERE / "read_note.applescript"   # generic read-only Notes lookup 
 MEALS_TITLE = os.environ.get("MEALS_NOTE_TITLE", "Weekly Meals")
 MEAL_DAYS = 7          # tonight + the rest of the week (the card is meals only)
 DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+QUIET_WINDOW = os.environ.get("HUB_QUIET_WINDOW", "").strip()
 
 state = dict(rows=None, raw_mtime=None, seen_mtime=None, cal_source=None, cal_problem=None, cal_errors=[], wx=None, news=None, sky=None,
              last_gather=None, gather_result="not run yet", data=b"{}", lock=threading.Lock(),
@@ -74,7 +73,17 @@ def save_cache(name, obj):
 
 
 def in_quiet_window(t):
-    return (t.hour == 6 and t.minute < 35)
+    if not QUIET_WINDOW or "-" not in QUIET_WINDOW:
+        return False
+    start, end = QUIET_WINDOW.split("-", 1)
+    hm = t.strftime("%H:%M")
+    if not re.match(r"^\d{2}:\d{2}$", start) or not re.match(r"^\d{2}:\d{2}$", end):
+        return False
+    return start <= hm < end if start <= end else (hm >= start or hm < end)
+
+
+def quiet_status():
+    return "skipped (configured quiet window)"
 
 
 def other_gather_running():
@@ -85,7 +94,7 @@ def other_gather_running():
 def run_gather():
     t = H.now()
     if in_quiet_window(t):
-        state["gather_result"] = "skipped (06:00-06:35 print window)"; return
+        state["gather_result"] = quiet_status(); return
     if other_gather_running():
         state["gather_result"] = "skipped (another gather running)"; log("gather skipped: another running"); return
     t0 = time.time()
@@ -132,7 +141,7 @@ def clean_motd(body):
 def do_motd():
     """Read-only Apple Notes lookup. Any failure -> empty motd (banner hidden) + reason in the log."""
     if in_quiet_window(H.now()):
-        state["motd_status"] = "skipped (06:00-06:35 print window)"; return
+        state["motd_status"] = quiet_status(); return
     prev = state["motd_status"]
     text, updated, status = "", None, ""
     p = subprocess.Popen(["/usr/bin/osascript", str(MOTD_SCRIPT)], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -234,7 +243,7 @@ def meals_view(by_day, today):
 def do_notes():
     """The week's meals, from a shared Apple Note (read-only, same approach as the MOTD)."""
     if in_quiet_window(H.now()):
-        state["meals_status"] = "skipped (06:00-06:35 print window)"
+        state["meals_status"] = quiet_status()
         return
 
     body, updated, st = _read_note(MEALS_TITLE)
@@ -600,7 +609,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8787)
-    ap.add_argument("--bind", default="0.0.0.0")
+    ap.add_argument("--bind", default="127.0.0.1",
+                    help="listen address; use 0.0.0.0 only for intentional private-LAN access")
     ap.add_argument("--no-gather", action="store_true", help="never run gather.sh (use existing dump)")
     ap.add_argument("--raw", help="calendar dump path override (testing)")
     ap.add_argument("--once", help="build data once to this file and exit (testing)")
