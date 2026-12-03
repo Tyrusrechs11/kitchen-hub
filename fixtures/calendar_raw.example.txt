@@ -1,0 +1,9 @@
+FamilyParent A - In town2026-12-03T08:30:002026-12-03T17:00:00falseev-1
+FamilyChild B - Tutor2026-12-03T16:30:002026-12-03T17:30:00falseev-2
+FamilyChild C - Club2026-12-03T18:45:002026-12-03T20:00:00falseev-3
+UK HolidaysSample Bank Holiday2026-12-25T00:00:002026-12-25T23:59:00trueev-4
+BirthdaysChild A birthday2026-12-08T00:00:002026-12-08T23:59:00trueev-5
+FamilyParent B - Working from home2026-12-04T09:00:002026-12-04T17:00:00falseev-6
+FamilyFamily - Dinner with friends2026-12-05T18:00:002026-12-05T21:00:00falseev-7
+FamilyChild B - Match day2026-12-06T10:00:002026-12-06T12:00:00falseev-8
+BinsRecycling collection2026-12-04T00:00:002026-12-04T23:59:00trueev-9

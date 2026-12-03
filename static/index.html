@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>the household kitchen hub</title>
+<style>
+/* Old-browser safe (LG webOS 4 / Chromium ~53): flexbox only, no grid, no flex gap, no CSS vars. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0c0f14}
+body{color:#eef1f5;font-family:"LG Smart UI","LG Display",-apple-system,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;padding:18px 30px 10px;
+ -webkit-transform-origin:0 0;transform-origin:0 0;background:#0c0f14}
+.row{display:-webkit-box;display:-webkit-flex;display:flex}
+.col{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.f1{-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;min-height:0}
+.card{background:#151a22;border:1px solid #262d38;border-radius:20px;padding:14px 20px;overflow:hidden;position:relative}
+h2{font-size:21px;text-transform:uppercase;letter-spacing:2px;color:#9aa4b2;font-weight:600;margin-bottom:8px;white-space:nowrap}
+ul{list-style:none}
+/* header */
+header{height:112px;-webkit-align-items:center;align-items:center}
+.clock{font-size:118px;font-weight:700;letter-spacing:-2px;line-height:1;white-space:nowrap;position:relative;padding-bottom:10px}
+.clock .s{font-size:46px;color:#9aa4b2;font-weight:500;margin-left:6px;display:inline-block;width:62px}
+.sweep{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#262d38;border-radius:3px;overflow:hidden}
+.sweep i{display:block;height:100%;width:100%;background:#ffc861;-webkit-transform-origin:0 0;transform-origin:0 0;
+ -webkit-transition:-webkit-transform 1s linear;transition:transform 1s linear}
+.date{margin-left:32px;font-size:48px;font-weight:600;line-height:1.1;white-space:nowrap}
+.date small{display:block;font-size:25px;color:#9aa4b2;font-weight:400;margin-top:6px}
+.wx{overflow:hidden;-webkit-align-items:center;align-items:center;-webkit-justify-content:flex-end;justify-content:flex-end}
+.wnow{white-space:nowrap;margin-right:20px;text-align:right}
+.wnow .n{font-size:84px;font-weight:700;color:#ffc861;line-height:1}
+.wnow .hl{display:block;font-size:24px;color:#9aa4b2}
+.wtxt{font-size:27px;line-height:1.2;margin-right:10px;max-width:330px;min-width:250px;-webkit-flex:none;flex:none}
+.wtxt small{font-size:21px;color:#9aa4b2;display:block}
+.per{background:#151a22;border:1px solid #262d38;border-radius:12px;padding:5px 8px;text-align:center;font-size:20px;line-height:1.15;margin-left:6px;min-width:84px}
+body.wx-tight .per{margin-left:4px;padding:4px 6px;min-width:76px}
+body.wx-tight .wtxt{margin-right:8px;max-width:280px}
+body.wx-tight .wnow{margin-right:8px}
+body.wx-tight .wx{padding-left:4px}
+.per b{display:block;color:#9aa4b2;font-weight:500;font-size:15px;white-space:nowrap;line-height:1.1}.per b .tmrw{display:block;font-size:11px;letter-spacing:.4px;text-transform:uppercase;font-weight:600;margin-bottom:1px}.per span{font-size:28px;font-weight:600}.per i{display:block;font-style:normal;color:#7cc7ff;font-size:16px}
+/* Message of the Day banner (only when data.motd.text is set; body gets class hasmotd).
+   From 13 Nov 2026 the banner shares its row with Bins. From 2 Dec 2026 Bins is the
+   same 600px width as the Notices card, right edges aligned; MOTD uses the rest. */
+#motd svg{width:34px;height:34px;margin-right:10px;-webkit-flex:none;flex:none}
+#motd .ml{font-size:15px;text-transform:uppercase;letter-spacing:1.5px;color:#e8c27a;font-weight:700;margin-right:16px;-webkit-flex:none;flex:none;line-height:1.15;width:104px}
+#motd .mt .pn{font-weight:700}
+body.hasmotd header{height:104px}
+body.hasmotd .clock{font-size:100px}
+body.hasmotd .mid,body.hasmotd .week,body.hasmotd .bottom{margin-top:10px}
+body.hasmotd .later{display:none}
+.motdrow{display:none;height:52px;margin-top:10px;-webkit-align-items:stretch;align-items:stretch}
+body.hasmotd .motdrow,body.hasbins .motdrow{display:-webkit-box;display:-webkit-flex;display:flex}
+#motd{display:none;-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;height:52px;margin-top:0;margin-right:0;padding:0 18px 0 12px;border-radius:14px;background:#2a2417;border:1px solid #5a4a26;border-left:6px solid #ffc861;-webkit-align-items:center;align-items:center;overflow:hidden}
+body.hasbins #motd{margin-right:14px}
+body.hasmotd #motd{display:-webkit-box;display:-webkit-flex;display:flex}
+#motd .mtrack{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0;overflow:hidden;height:52px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+#motd .mt{display:inline-block;font-size:30px;line-height:52px;font-weight:600;color:#fff3d6;white-space:nowrap;max-height:none;overflow:visible;word-wrap:normal}
+#motd .mt.scroll{-webkit-animation:motdmarquee 16s linear infinite;animation:motdmarquee 16s linear infinite}
+#motd .mt .copy{display:inline-block;padding-right:80px}
+@-webkit-keyframes motdmarquee{0%{-webkit-transform:translateX(0)}100%{-webkit-transform:translateX(-50%)}}
+@keyframes motdmarquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.bins{display:none;-webkit-flex:none;flex:none;width:600px;-webkit-flex-basis:600px;flex-basis:600px;min-width:0;height:52px;margin:0 0 0 auto;padding:0 14px 0 12px;border-radius:14px;background:#151a22;border:1px solid #262d38;border-left:6px solid #8fd99a;
+ -webkit-align-items:center;align-items:center;overflow:hidden;white-space:nowrap}
+body.hasbins .bins{display:-webkit-box;display:-webkit-flex;display:flex}
+.bins .bl{font-size:15px;text-transform:uppercase;letter-spacing:1.5px;color:#8fd99a;font-weight:700;margin-right:14px;-webkit-flex:none;flex:none;line-height:1.15;width:52px}
+.bins .bn{font-size:22px;font-weight:700;color:#eef1f5;line-height:1.1}
+.bins .bd{font-size:16px;color:#9aa4b2;margin-left:12px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bins .src{font-size:13px;color:#6b7584;margin-left:12px;-webkit-flex:none;flex:none}
+/* middle */
+.mid{height:402px;margin-top:12px}
+.peoplecard{margin-right:14px}
+.pc{margin-right:12px;padding:2px 10px 4px 12px;border-left:4px solid #3a4352;border-radius:4px 12px 12px 4px}.pc:last-child{margin-right:0}
+.pc h3{font-size:33px;font-weight:700;border-bottom:3px solid #ffc861;padding-bottom:3px;margin-bottom:4px;white-space:nowrap;overflow:hidden}
+.lab{font-size:17px;text-transform:uppercase;letter-spacing:2px;color:#6b7584;margin:7px 0 1px}
+.pc li{font-size:26px;line-height:1.16;margin:3px 0}
+.pc li .t{display:block;font-size:20px;color:#ffc861;font-weight:600}
+.pc li .x{display:block;overflow:hidden;max-height:61px}
+.pc ul.tom li{font-size:22px;color:#d3d8df}.pc ul.tom li .t{font-size:17px}.pc ul.tom li .x{max-height:52px}
+li.none{color:#6b7584!important;font-size:21px!important}
+li.priv .x{color:#9aa4b2;font-style:italic}
+li.bin .x:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:#8fd99a;margin-right:7px;vertical-align:2px}
+.more{font-size:16px;color:#9aa4b2;margin-top:2px}
+/* news column */
+.newscol{width:600px}
+/* Meals card (replaced the live-news video panel; the whole card is the week's meals) */
+.mealcard{padding:14px 20px 12px;overflow:hidden}
+.mealcard h2{margin-bottom:8px}
+.mealcard .pg{float:right;letter-spacing:1px;color:#6b7584;font-size:17px;margin:3px 0 0 12px;text-transform:none}
+.mtonight{margin-bottom:14px}
+.mtonight b{display:block;font-size:18px;text-transform:uppercase;letter-spacing:2px;color:#ffc861;font-weight:600;margin-bottom:2px}
+.mtonight span{display:block;font-size:46px;font-weight:700;line-height:1.1;overflow:hidden;word-wrap:break-word}
+.mnext li{font-size:26px;line-height:1.3;margin-bottom:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mnext li b{display:inline-block;width:132px;color:#9aa4b2;font-weight:500;font-size:24px}
+.mtonight.empty span{color:#5b6472;font-size:34px;font-weight:600}
+.mnext li.empty{color:#5b6472}
+.mnext li.empty b{color:#4a515c}
+.mnone{font-size:24px;color:#6b7584}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4b4b;margin-right:6px;vertical-align:0;
+ -webkit-animation:pulse 2s ease-in-out infinite;animation:pulse 2s ease-in-out infinite}
+/* week */
+.week{height:238px;margin-top:12px}
+.wd{background:#151a22;border:1px solid #262d38;border-radius:16px;padding:8px 10px 6px;overflow:hidden;margin-right:12px;position:relative}
+.wd:last-child{margin-right:0}
+/* slim gold divider + gap before Monday when a new week starts mid-strip */
+.wd.weekstart{margin-left:10px}
+.wd.weekstart:before{content:"";position:absolute;left:-11px;top:8px;bottom:8px;width:3px;background:#ffc861;border-radius:2px}
+/* today: 3px amber border + glow, slightly lighter fill; padding tightened so inner size stays put */
+.wd.today{border:3px solid #ffc861;background:#1d2218;box-shadow:0 0 16px rgba(255,200,97,.5),inset 0 0 20px rgba(255,200,97,.1);padding:6px 8px 4px}
+.wd.today h4{color:#ffe7b0}
+.wd.today h4 span{color:#ffc861;font-weight:700}
+/* faint secondary tint for tomorrow */
+.wd.tomorrow{border-color:#6a7a4e;background:#181d16}
+.wd h4{font-size:24px;font-weight:700;margin-bottom:1px;line-height:1.2}.wd h4 span{color:#9aa4b2;font-weight:500}
+.wd li{font-size:18px;line-height:1.16;margin:4px 0 5px;position:relative;padding-left:10px}
+.wd li.none{padding-left:0}
+.wd li .bar{position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:2px;overflow:hidden}
+.wd li .bar i{display:block;width:4px}
+.wd li .t{display:block;font-size:14px;line-height:1.2;color:#c3cad4;font-weight:600}
+/* titles wrap to 2 lines (3 when the day has room); -webkit-line-clamp works on Chromium 53, max-height is the fallback */
+.wd li .x{display:block;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:42px;word-wrap:break-word}
+.wd ul.roomy li .x{-webkit-line-clamp:3;max-height:63px}
+.wd .who{color:#9aa4b2;font-size:15px;margin-left:4px;font-weight:600}
+/* bottom */
+.bottom{height:190px;margin-top:12px}
+.bottom .card{margin-right:14px}
+.coming{-webkit-flex:1.15 1 0%;flex:1.15 1 0%;padding:10px 16px}
+.coming h2{margin-bottom:2px;letter-spacing:1.2px}
+.coming h2 .pg{float:right;letter-spacing:1px;color:#6b7584;font-size:16px;margin-top:3px;text-transform:none}
+.coming li{font-size:15px;line-height:1.2;margin:0;padding:2px 0;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;min-width:0}
+.coming .k{display:inline-block;width:72px;-webkit-flex:none;flex:none;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#ffc861;line-height:1.2}
+.coming .d{display:inline-block;width:auto;-webkit-flex:none;flex:none;font-size:13px;color:#9aa4b2;white-space:nowrap;margin-right:8px;line-height:1.2}
+.coming .x{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0;color:#eef1f5;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coming .in{display:inline-block;-webkit-flex:none;flex:none;margin-left:8px;font-size:13px;color:#6b7584;white-space:nowrap}
+#schoolcal{-webkit-transition:opacity .55s ease;transition:opacity .55s ease}
+#schoolcal.sfade{opacity:0}
+.notices{-webkit-flex:1.45 1 0%;flex:1.45 1 0%}
+.notices li{font-size:16px;line-height:1.2;margin:2px 0;white-space:normal;overflow:hidden;text-overflow:clip;
+ display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}
+.pn{font-weight:600}
+.notices .k{display:inline-block;width:88px;-webkit-flex:none;flex:none;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#7cc7ff;line-height:1.25}
+.notices .d{display:inline-block;width:96px;-webkit-flex:none;flex:none;font-size:16px;color:#9aa4b2;white-space:nowrap;line-height:1.25}
+.notices .nx{-webkit-flex:1 1 auto;flex:1 1 auto;min-width:0;display:block;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2;max-height:38px;overflow:hidden}
+/* 16 Nov 2026 preview: Notices moved to the mid-row meals slot; Headlines expands. */
+.newscol .notices{width:100%;padding:12px 18px 10px}
+.newscol .notices h2{margin-bottom:6px}
+.notices .ov{display:inline-block;color:#fff;background:#d7262b;border-radius:4px;padding:0 5px;font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;line-height:1.35;margin:1px 8px 0 0;-webkit-flex:none;flex:none}
+.notices li.od .d{color:#ff8a8a}
+.notices h2 .pg{float:right;letter-spacing:1px;color:#6b7584;font-size:16px;margin-top:3px;text-transform:none}
+#notices{-webkit-transition:opacity .55s ease;transition:opacity .55s ease}
+#notices.nfade{opacity:0}
+.bottom .coming{-webkit-flex:none;flex:none;width:562px;-webkit-flex-basis:562px;flex-basis:562px}
+.heads{-webkit-flex:1 1 auto;flex:1 1 auto;margin-right:0!important}
+.heads h2 .pg{float:right;letter-spacing:1px;color:#6b7584;font-size:16px;margin-top:3px}
+.heads ul{display:-webkit-box;display:-webkit-flex;display:flex}
+.heads li{-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;margin-right:22px;overflow:hidden}
+.heads li:last-child{margin-right:0}
+.heads .tg{display:block;font-size:14px;line-height:18px;height:20px;color:#9aa4b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.cat{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;line-height:16px;padding:0 6px;border-radius:5px;border:1px solid #7cc7ff;color:#7cc7ff;margin-right:7px}
+.cat.TECH{border-color:#c5e86c;color:#c5e86c}.cat.FOOD{border-color:#ffb98a;color:#ffb98a}.cat.SPORT{border-color:#c9ced6;color:#c9ced6}
+.heads .ht{display:block;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;font-size:21px;line-height:1.2;max-height:101px;overflow:hidden}
+/* the Christmas countdown: compact block in the header between date and weather */
+.xm{-webkit-flex:none;flex:none;margin-left:12px;height:90px;padding:6px 10px 6px 6px;background:#1b2a22;border:1px solid #2f4a3a;border-radius:16px;
+ -webkit-align-items:center;align-items:center;white-space:nowrap}
+.xm svg{width:48px;height:73px;margin-right:10px;-webkit-flex:none;flex:none}
+.xm .xn{font-size:60px;font-weight:800;color:#ffd66b;line-height:1;margin-right:12px}
+.xm .xt{width:148px}
+.xm .who{font-size:12px;color:#9fd3b0;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.xm .lbl{font-size:21px;font-weight:600;line-height:1.15;white-space:normal}
+body.hasmotd .xm{height:86px}
+.star{-webkit-animation:twinkle 3s ease-in-out infinite;animation:twinkle 3s ease-in-out infinite}
+.bauble{-webkit-animation:twinkle 4s ease-in-out infinite;animation:twinkle 4s ease-in-out infinite}
+.b2{-webkit-animation-delay:1.3s;animation-delay:1.3s}.b3{-webkit-animation-delay:2.6s;animation-delay:2.6s}
+/* v2 (30 Oct 2026): sun / moon / air quality in the weather corner */
+.astro{-webkit-flex:none;flex:none;margin-right:4px;white-space:nowrap;font-size:18px;color:#c9ced6}
+.astro .ar{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:28px}
+.astro svg{width:24px;height:24px;margin-right:8px;-webkit-flex:none;flex:none}
+.astro .ar small{font-size:16px;color:#9aa4b2;margin-left:7px}
+.aq{display:inline-block;font-size:15px;font-weight:700;letter-spacing:1px;border:2px solid #9aa4b2;border-radius:7px;padding:0 6px;line-height:19px;margin-right:8px}
+/* v2: Hometown departures, replaces the 'Coming later' strip inside the commute windows (body.travel) */
+.trains{display:none;-webkit-align-items:center;align-items:center;white-space:nowrap;overflow:hidden}
+body.travel .soonc{display:none}
+body.travel .trains{display:-webkit-box;display:-webkit-flex;display:flex}
+body.hasmotd.travel .later{display:-webkit-box;display:-webkit-flex;display:flex;margin-top:10px}
+body.hasmotd.travel .mid{height:378px}
+body.hasmotd.travel .week{height:214px}
+.trl{-webkit-flex:none;flex:none;height:36px;border-radius:12px;background:#231c33;border:1px solid #4a3a6e;padding:0 12px;margin-right:12px;font-size:18px;color:#c9b8f2;
+ display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.trl b{color:#eef1f5;margin-right:8px;font-size:20px}
+.trl .ok{color:#8fd99a}.trl .bad{color:#ffb36b}
+.trd{height:36px;border-radius:12px;background:#151a22;border:1px solid #262d38;padding:0 8px;margin-right:12px;font-size:20px;overflow:hidden;
+ display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.trd:last-child{margin-right:0}
+.trd .dir{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:#c9b8f2;margin-right:6px;font-weight:700}
+.trd .dp{margin-right:6px;color:#d3d8df}
+.trd .dp:last-child{margin-right:0}
+.trd .dp i{font-style:normal;font-weight:700;color:#eef1f5;margin-right:5px}
+.trd .dp em{font-style:normal;font-size:15px;color:#9aa4b2;margin-left:6px}
+.trd .dp .op{font-size:12px;font-weight:700;letter-spacing:.3px;color:#c9b8f2;margin-right:4px}
+.trd .dp.late i{color:#ffc861}.trd .dp .lt{color:#ffc861;font-size:16px;margin-left:5px}
+.trd .dp.cx{color:#ff8a8a}.trd .dp.cx i{color:#ff8a8a;text-decoration:line-through}
+.trd .dp.late .lt{color:#1a1200;background:#ffb020;border-radius:4px;padding:0 5px;font-weight:700}
+.trd .dp.cx{color:#ff5a5a}.trd .dp.cx i{color:#ff5a5a}.trd .dp.cx .lt{color:#fff;background:#d7262b;border-radius:4px;padding:0 5px;font-weight:700}
+.trd .none{color:#6b7584;font-size:19px}
+.trl .tpg,.trd .tpg{font-size:13px;letter-spacing:1px;color:#9aa4b2;margin-left:8px;font-weight:700}
+/* v2: channel name badge, shown for a few seconds after the stream loads or changes */
+/* later + footer */
+.later{height:36px;margin-top:12px}
+.soonc{border:1px dashed #3a4352;border-radius:12px;padding:0 16px;margin-right:12px;-webkit-align-items:center;align-items:center;font-size:20px;color:#9aa4b2;white-space:nowrap;overflow:hidden}
+.soonc b{color:#eef1f5;font-size:21px;margin-right:10px}
+.soon{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;border:1px solid #6b7584;color:#9aa4b2;border-radius:7px;padding:2px 7px;margin-right:12px}
+footer{height:18px;margin-top:8px;font-size:15px;color:#6b7584;-webkit-justify-content:space-between;justify-content:space-between;white-space:nowrap}
+.warn{color:#ffb36b}
+/* snow (December) */
+#snow{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;overflow:hidden;z-index:5}
+.flake{position:absolute;top:-30px;border-radius:50%;background:#fff;opacity:.55;
+ -webkit-animation-name:fall;animation-name:fall;-webkit-animation-timing-function:linear;animation-timing-function:linear;
+ -webkit-animation-iteration-count:infinite;animation-iteration-count:infinite}
+@-webkit-keyframes fall{0%{-webkit-transform:translate(0,0)}50%{-webkit-transform:translate(30px,560px)}100%{-webkit-transform:translate(-10px,1120px)}}
+@keyframes fall{0%{transform:translate(0,0)}50%{transform:translate(30px,560px)}100%{transform:translate(-10px,1120px)}}
+@-webkit-keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@-webkit-keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* Approved 7 Nov 2026: bounded meals and stacked current-weather high/low. */
+.mtonight{margin-bottom:6px}.mtonight b{font-size:17px;letter-spacing:1px;margin-bottom:3px}
+.mtonight span{font-size:30px;line-height:1.12;overflow:visible;word-wrap:break-word}
+.mnext li{display:flex;font-size:19px;line-height:1.1;margin-bottom:4px;white-space:normal;overflow:visible;text-overflow:clip}
+.mnext li b{flex:0 0 174px;width:174px;font-size:16px;white-space:nowrap;letter-spacing:0}
+.mnext li span{flex:1;min-width:0;word-wrap:break-word;line-height:1.1}
+.mnext li:last-child{margin-bottom:0}
+.wx{-webkit-justify-content:flex-start;justify-content:flex-start;padding-left:8px}
+.wnow{display:flex;align-items:center;text-align:left;margin-right:12px;flex:none}
+.wnow .n{font-size:84px;line-height:1;letter-spacing:-2px}
+.wnow .hlstack{display:flex;flex-direction:column;justify-content:space-between;height:74px;margin-left:13px;font-size:22px;line-height:1.1;color:#9aa4b2;white-space:nowrap}
+.wnow .hlstack b{font-weight:600;color:#eef1f5}
+/* ===== seasonal ambient effects + characters (preview 2 Dec 2026) =====
+   Unprefixed source; build_seasonal.py adds the -webkit- twins for the old TV browser.
+   Everything animates transform/opacity only. Containers: #snow (particles), #chr (character lane). */
+.later,footer{position:relative;z-index:2}
+#chr{position:absolute;left:0;bottom:0;width:1920px;height:44px;overflow:hidden;pointer-events:none;z-index:3}
+footer span{transition:opacity .7s ease}
+body.chr-on footer span{opacity:.12}
+.pt,.ff,.lf,.sp,.egg,.cf,.tw,.batw{position:absolute;display:block}
+/* spring: blossom petals */
+.pt{top:-30px;border-radius:80% 0 80% 0}
+@-webkit-keyframes petal{0%{-webkit-transform:translate(0,0) rotate(0deg)}25%{-webkit-transform:translate(45px,280px) rotate(95deg)}50%{-webkit-transform:translate(-25px,560px) rotate(200deg)}75%{-webkit-transform:translate(50px,840px) rotate(290deg)}100%{-webkit-transform:translate(-10px,1120px) rotate(380deg)}}
+@keyframes petal{0%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(45px,280px) rotate(95deg)}50%{transform:translate(-25px,560px) rotate(200deg)}75%{transform:translate(50px,840px) rotate(290deg)}100%{transform:translate(-10px,1120px) rotate(380deg)}}
+/* summer: fireflies / warm sparkles */
+.ff{width:8px;height:8px;border-radius:50%;background:#fff0a8;box-shadow:0 0 14px 5px rgba(255,214,102,.65);opacity:0}
+@-webkit-keyframes ffa{0%{-webkit-transform:translate(0,0)}25%{-webkit-transform:translate(40px,-30px)}50%{-webkit-transform:translate(12px,-72px)}75%{-webkit-transform:translate(-36px,-36px)}100%{-webkit-transform:translate(0,0)}}
+@keyframes ffa{0%{transform:translate(0,0)}25%{transform:translate(40px,-30px)}50%{transform:translate(12px,-72px)}75%{transform:translate(-36px,-36px)}100%{transform:translate(0,0)}}
+@-webkit-keyframes ffb{0%{-webkit-transform:translate(0,0)}30%{-webkit-transform:translate(-45px,-20px)}60%{-webkit-transform:translate(-10px,-65px)}100%{-webkit-transform:translate(0,0)}}
+@keyframes ffb{0%{transform:translate(0,0)}30%{transform:translate(-45px,-20px)}60%{transform:translate(-10px,-65px)}100%{transform:translate(0,0)}}
+@-webkit-keyframes ffc{0%{-webkit-transform:translate(0,0)}35%{-webkit-transform:translate(30px,25px)}70%{-webkit-transform:translate(55px,-35px)}100%{-webkit-transform:translate(0,0)}}
+@keyframes ffc{0%{transform:translate(0,0)}35%{transform:translate(30px,25px)}70%{transform:translate(55px,-35px)}100%{transform:translate(0,0)}}
+@-webkit-keyframes glow{0%,100%{opacity:.06}50%{opacity:1}}
+@keyframes glow{0%,100%{opacity:.06}50%{opacity:1}}
+/* autumn: falling leaves */
+.lf{top:-40px;border-radius:0 100% 0 100%;box-shadow:inset -1px -1px 0 rgba(0,0,0,.25)}
+@-webkit-keyframes leaf{0%{-webkit-transform:translate(0,0) rotate(0deg)}20%{-webkit-transform:translate(70px,220px) rotate(110deg)}40%{-webkit-transform:translate(-30px,450px) rotate(230deg)}60%{-webkit-transform:translate(60px,680px) rotate(350deg)}80%{-webkit-transform:translate(-40px,900px) rotate(470deg)}100%{-webkit-transform:translate(10px,1120px) rotate(560deg)}}
+@keyframes leaf{0%{transform:translate(0,0) rotate(0deg)}20%{transform:translate(70px,220px) rotate(110deg)}40%{transform:translate(-30px,450px) rotate(230deg)}60%{transform:translate(60px,680px) rotate(350deg)}80%{transform:translate(-40px,900px) rotate(470deg)}100%{transform:translate(10px,1120px) rotate(560deg)}}
+/* halloween: bats (rare slow crossings) */
+.batw{left:0}
+.batw svg{display:block;-webkit-transform-origin:50% 50%;transform-origin:50% 50%;-webkit-animation:flap .42s ease-in-out infinite alternate;animation:flap .42s ease-in-out infinite alternate}
+@-webkit-keyframes batfly{0%{-webkit-transform:translate(-90px,0)}20%{-webkit-transform:translate(380px,-50px)}40%{-webkit-transform:translate(760px,30px)}60%{-webkit-transform:translate(1140px,-40px)}80%{-webkit-transform:translate(1520px,20px)}100%{-webkit-transform:translate(2010px,-30px)}}
+@keyframes batfly{0%{transform:translate(-90px,0)}20%{transform:translate(380px,-50px)}40%{transform:translate(760px,30px)}60%{transform:translate(1140px,-40px)}80%{transform:translate(1520px,20px)}100%{transform:translate(2010px,-30px)}}
+@-webkit-keyframes flap{0%{-webkit-transform:scaleY(1)}100%{-webkit-transform:scaleY(.5)}}
+@keyframes flap{0%{transform:scaleY(1)}100%{transform:scaleY(.5)}}
+/* bonfire night: sparks rising */
+.sp{bottom:-12px;border-radius:50%;opacity:0}
+@-webkit-keyframes spka{0%{-webkit-transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}100%{-webkit-transform:translate(60px,-1150px) scale(.4);opacity:0}}
+@keyframes spka{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}100%{transform:translate(60px,-1150px) scale(.4);opacity:0}}
+@-webkit-keyframes spkb{0%{-webkit-transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}50%{-webkit-transform:translate(-30px,-560px) scale(.7)}100%{-webkit-transform:translate(-55px,-1150px) scale(.4);opacity:0}}
+@keyframes spkb{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}50%{transform:translate(-30px,-560px) scale(.7)}100%{transform:translate(-55px,-1150px) scale(.4);opacity:0}}
+@-webkit-keyframes spkc{0%{-webkit-transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}100%{-webkit-transform:translate(15px,-1150px) scale(.4);opacity:0}}
+@keyframes spkc{0%{transform:translate(0,0) scale(1);opacity:0}8%{opacity:1}100%{transform:translate(15px,-1150px) scale(.4);opacity:0}}
+/* easter: pastel eggs */
+.egg{top:-40px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%}
+@-webkit-keyframes egg{0%{-webkit-transform:translate(0,0) rotate(-16deg)}50%{-webkit-transform:translate(35px,560px) rotate(16deg)}100%{-webkit-transform:translate(-10px,1120px) rotate(-16deg)}}
+@keyframes egg{0%{transform:translate(0,0) rotate(-16deg)}50%{transform:translate(35px,560px) rotate(16deg)}100%{transform:translate(-10px,1120px) rotate(-16deg)}}
+/* birthday: confetti */
+.cf{top:-20px}
+@-webkit-keyframes confetti{0%{-webkit-transform:translate(0,0) rotate(0deg)}30%{-webkit-transform:translate(35px,330px) rotate(260deg)}60%{-webkit-transform:translate(-30px,680px) rotate(520deg)}100%{-webkit-transform:translate(20px,1120px) rotate(800deg)}}
+@keyframes confetti{0%{transform:translate(0,0) rotate(0deg)}30%{transform:translate(35px,330px) rotate(260deg)}60%{transform:translate(-30px,680px) rotate(520deg)}100%{transform:translate(20px,1120px) rotate(800deg)}}
+/* christmas: soft coloured twinkles on top of the snow */
+.tw{width:8px;height:8px;border-radius:50%;opacity:0}
+@-webkit-keyframes twk{0%,100%{opacity:.08}50%{opacity:1}}
+@keyframes twk{0%,100%{opacity:.08}50%{opacity:1}}
+/* ---- character lane ---- */
+.chr{position:absolute;bottom:0;left:0;height:44px}
+.chr .hop,.chr .flip{display:block;height:44px}
+.chr svg{display:block}
+.chr.rev .flip{-webkit-transform:scaleX(-1);transform:scaleX(-1)}
+@-webkit-keyframes chrx{from{-webkit-transform:translateX(-200px)}to{-webkit-transform:translateX(1990px)}}
+@keyframes chrx{from{transform:translateX(-200px)}to{transform:translateX(1990px)}}
+@-webkit-keyframes chrxr{from{-webkit-transform:translateX(1990px)}to{-webkit-transform:translateX(-200px)}}
+@keyframes chrxr{from{transform:translateX(1990px)}to{transform:translateX(-200px)}}
+@-webkit-keyframes chrpeek{0%{-webkit-transform:translateY(48px)}12%{-webkit-transform:translateY(0)}86%{-webkit-transform:translateY(0)}100%{-webkit-transform:translateY(48px)}}
+@keyframes chrpeek{0%{transform:translateY(48px)}12%{transform:translateY(0)}86%{transform:translateY(0)}100%{transform:translateY(48px)}}
+@-webkit-keyframes hopr{0%,100%{-webkit-transform:translateY(0)}30%{-webkit-transform:translateY(-10px)}55%{-webkit-transform:translateY(0)}}
+@keyframes hopr{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}55%{transform:translateY(0)}}
+@-webkit-keyframes hopb{0%,100%{-webkit-transform:translateY(0) rotate(0deg)}35%{-webkit-transform:translateY(-13px) rotate(-6deg)}60%{-webkit-transform:translateY(0) rotate(4deg)}}
+@keyframes hopb{0%,100%{transform:translateY(0) rotate(0deg)}35%{transform:translateY(-13px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+@-webkit-keyframes waddle{0%{-webkit-transform:translateY(0) rotate(-3deg)}100%{-webkit-transform:translateY(-1.5px) rotate(3deg)}}
+@keyframes waddle{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-1.5px) rotate(3deg)}}
+@-webkit-keyframes scut{0%{-webkit-transform:translateY(0) rotate(-2deg)}100%{-webkit-transform:translateY(-1.5px) rotate(2deg)}}
+@keyframes scut{0%{transform:translateY(0) rotate(-2deg)}100%{transform:translateY(-1.5px) rotate(2deg)}}
+@-webkit-keyframes flyb{0%{-webkit-transform:translateY(1px) rotate(-1deg)}100%{-webkit-transform:translateY(-3px) rotate(1deg)}}
+@keyframes flyb{0%{transform:translateY(1px) rotate(-1deg)}100%{transform:translateY(-3px) rotate(1deg)}}
+@-webkit-keyframes flutter{0%{-webkit-transform:translateY(0)}100%{-webkit-transform:translateY(-9px)}}
+@keyframes flutter{0%{transform:translateY(0)}100%{transform:translateY(-9px)}}
+@-webkit-keyframes peeksway{0%{-webkit-transform:rotate(-3deg)}100%{-webkit-transform:rotate(3deg)}}
+@keyframes peeksway{0%{transform:rotate(-3deg)}100%{transform:rotate(3deg)}}
+@-webkit-keyframes wave{0%{-webkit-transform:rotate(-14deg)}100%{-webkit-transform:rotate(12deg)}}
+@keyframes wave{0%{transform:rotate(-14deg)}100%{transform:rotate(12deg)}}
+.g-robin .hop{-webkit-animation:hopr .8s ease-out infinite;animation:hopr .8s ease-out infinite}
+.g-bunny .hop{-webkit-animation:hopb 1.1s ease-out infinite;animation:hopb 1.1s ease-out infinite}
+.g-hedgehog .hop{-webkit-animation:waddle .55s ease-in-out infinite alternate;animation:waddle .55s ease-in-out infinite alternate;-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.g-crab .hop{-webkit-animation:scut .26s ease-in-out infinite alternate;animation:scut .26s ease-in-out infinite alternate;-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.g-reindeer .hop{-webkit-animation:flyb 1.3s ease-in-out infinite alternate;animation:flyb 1.3s ease-in-out infinite alternate}
+.g-bat .hop{-webkit-animation:flutter 1.1s ease-in-out infinite alternate;animation:flutter 1.1s ease-in-out infinite alternate}
+.g-bat svg{-webkit-transform-origin:50% 50%;transform-origin:50% 50%;-webkit-animation:flap .4s ease-in-out infinite alternate;animation:flap .4s ease-in-out infinite alternate}
+.chr.peek .hop{-webkit-animation:peeksway 1.4s ease-in-out infinite alternate;animation:peeksway 1.4s ease-in-out infinite alternate;-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.cl{-webkit-transform-origin:9px 26px;transform-origin:9px 26px;-webkit-animation:wave .38s ease-in-out infinite alternate;animation:wave .38s ease-in-out infinite alternate}
+.cr{-webkit-transform-origin:51px 26px;transform-origin:51px 26px;-webkit-animation:wave .38s ease-in-out infinite alternate-reverse;animation:wave .38s ease-in-out infinite alternate-reverse}
+
+</style></head>
+<body>
+<div id="stage">
+ <header class="row">
+  <div class="clock" id="clk">--:--<span class="s">--</span><div class="sweep"><i id="sweep"></i></div></div>
+  <div class="date" id="date">Loading&hellip;<small>&nbsp;</small></div>
+  <div class="xm row" id="xmas">
+   <svg viewBox="0 0 92 140" aria-hidden="true">
+    <polygon points="46,14 82,104 10,104" fill="#2f8f57"/><polygon points="46,34 74,86 18,86" fill="#38a866"/>
+    <rect x="39" y="104" width="14" height="20" fill="#8a5a3b"/>
+    <polygon class="star" points="46,2 50,12 61,12 52,18 55,28 46,22 37,28 40,18 31,12 42,12" fill="#ffd66b"/>
+    <circle class="bauble" cx="32" cy="92" r="5" fill="#ff5f5f"/><circle class="bauble b2" cx="58" cy="76" r="5" fill="#7cc7ff"/>
+    <circle class="bauble b3" cx="44" cy="58" r="4.5" fill="#ffd66b"/><circle class="bauble b2" cx="64" cy="98" r="4.5" fill="#ffd66b"/>
+   </svg>
+   <div class="xn" id="xn">--</div>
+   <div class="xt"><div class="who" id="xwho">Countdown</div><div class="lbl" id="xl">sleeps until Christmas</div></div>
+  </div>
+  <div class="wx row f1" id="wx"></div>
+ </header>
+ <section class="motdrow row" id="motdrow">
+  <section id="motd" class="row">
+   <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 13h6l13-7v22l-13-7H5z" fill="#ffc861"/><path d="M9 21l3 8h4l-2-8z" fill="#e0a640"/><path d="M27 11c2 1.6 3 3.6 3 6s-1 4.4-3 6" stroke="#ffc861" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+   <span class="ml">Message of the day</span>
+   <div class="mtrack" id="motdtrack"><span class="mt" id="motdt"></span></div>
+  </section>
+  <div class="bins" id="bins"></div>
+ </section>
+ <section class="mid row">
+  <div class="card peoplecard f1 col"><h2>Today &amp; tomorrow</h2><div class="row f1" id="people"></div></div>
+  <div class="newscol col">
+   <div class="card notices f1 col" id="noticecard">
+    <h2>Notices<span class="pg" id="npg"></span></h2>
+    <ul id="notices"></ul>
+   </div>
+  </div>
+ </section>
+ <section class="week row" id="week"></section>
+ <section class="bottom row">
+  <div class="card coming f1" id="schoolcalcard"><h2 id="schtitle">School calendar<span class="pg" id="spg"></span></h2><ul id="schoolcal"></ul></div>
+  <div class="card heads f1"><h2>Headlines<span class="pg" id="hpg"></span></h2><ul id="heads"></ul></div>
+ </section>
+ <section class="later row">
+  <div class="soonc row f1"><span class="soon">Coming later</span><b>To-dos</b>Household jobs due today</div>
+  <div class="soonc row f1" style="margin-right:0"><span class="soon">Coming later</span><b>Family updates</b>Notes from the family board</div>
+  <div class="trains f1" id="trains"></div>
+ </section>
+ <footer class="row"><span id="stat">Connecting&hellip;</span><span>Weather &amp; air: Open-Meteo.com (CC BY 4.0, CAMS) &middot; Trains: Powered by TfL Open Data and National Rail Enquiries &middot; Headlines: BBC News, BBC Technology, BBC Sport, Guardian Food</span></footer>
+ <div id="snow"></div>
+ <div id="chr"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var W = 1920, H = 1080, data = null, lastOk = 0, newsHidden = false, soundOn = false, curVideo = null;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function localISODate(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function addDaysISO(iso, n) {
+    var p = String(iso).split('-');
+    var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10), 12, 0, 0);
+    d.setDate(d.getDate() + n);
+    return localISODate(d);
+  }
+  /* Rolling 7 days from the client clock. Extra payload days cover a midnight roll on last-good data. */
+  function weekCols(payload, todayISO) {
+    var src = (payload && payload.week) || [], map = {}, out = [], i, iso, wd;
+    todayISO = todayISO || localISODate();
+    for (i = 0; i < src.length; i++) {
+      iso = src[i] && src[i].date;
+      if (iso) { map[iso] = src[i]; }
+    }
+    for (i = 0; i < 7; i++) {
+      iso = addDaysISO(todayISO, i);
+      wd = map[iso];
+      if (wd) { out.push(wd); }
+    }
+    if (out.length) { return out; }
+    src = src.slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+    return src.slice(0, 7);
+  }
+  var weekRollTimer = 0;
+  function scheduleWeekRoll() {
+    if (weekRollTimer) { clearTimeout(weekRollTimer); }
+    var now = new Date();
+    var wait = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 50) - now;
+    weekRollTimer = setTimeout(function () {
+      if (data) { render(data); }
+      scheduleWeekRoll();
+      load();
+    }, Math.max(250, wait));
+  }
+  function bodyCls(c, on) { var b = document.body, s = (' ' + b.className + ' ').replace(' ' + c + ' ', ' ');
+    b.className = (s + (on ? c : '')).replace(/^\s+|\s+$/g, '').replace(/\s+/g, ' '); }
+  function store(k, v) { try { if (v === undefined) { return window.localStorage.getItem(k); } window.localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* ---- scale-to-fit: the 1920x1080 stage is scaled to any viewport, no scrolling ---- */
+  function fit() {
+    var vw = window.innerWidth || document.documentElement.clientWidth, vh = window.innerHeight || document.documentElement.clientHeight;
+    var s = Math.min(vw / W, vh / H), st = $('stage');
+    var t = 'translate(' + Math.round((vw - W * s) / 2) + 'px,' + Math.round((vh - H * s) / 2) + 'px) scale(' + s + ')';
+    st.style.webkitTransform = t; st.style.transform = t;
+  }
+  window.addEventListener('resize', fit); fit();
+
+  /* ---- clock + seconds sweep (continuous motion keeps the screen 'active') ---- */
+  function tick() {
+    var d = new Date(), s = d.getSeconds();
+    $('clk').firstChild.nodeValue = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    $('clk').childNodes[1].innerHTML = pad(s);
+    var sw = $('sweep'), sc = 'scaleX(' + ((s + 1) / 60) + ')';
+    if (s === 0) { sw.style.webkitTransition = sw.style.transition = 'none'; }
+    else { sw.style.webkitTransition = '-webkit-transform 1s linear'; sw.style.transition = 'transform 1s linear'; }
+    sw.style.webkitTransform = sc; sw.style.transform = sc;
+    if (d.getHours() === 3 && d.getMinutes() === 30 && s === 0) { window.location.reload(); } /* daily fresh start */
+    if (lastOk && (Date.now() - lastOk) > 5 * 60000) { $('stat').innerHTML = '<span class="warn">Offline: cannot reach the hub server &ndash; showing last data</span>'; }
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ---- rendering ---- */
+  /* ---- per-person colours (set in hub/members.json -> data.colours) ---- */
+  var COL = {}, FAMC = '#839CB9', NAMES = [];
+  function setColours(list) {
+    var i, j, c; COL = {}; NAMES = [];
+    for (i = 0; list && i < list.length; i++) {
+      c = list[i]; COL[c.name] = c.colour; if (c.name === 'Family') { FAMC = c.colour; continue; }
+      NAMES.push([c.name, c.colour]);
+      for (j = 0; c.aliases && j < c.aliases.length; j++) { NAMES.push([c.aliases[j], c.colour]); }
+    }
+  }
+  function colOf(n) { return COL[n] || FAMC; }
+  function rgba(hex, a) {
+    var n = parseInt(String(hex).replace('#', ''), 16);
+    if (isNaN(n)) { return 'rgba(131,156,185,' + a + ')'; }
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  /* escape first, then wrap whole-word person names in their colour */
+  function nameTint(s) {
+    var h = esc(s), i, re;
+    for (i = 0; i < NAMES.length; i++) {
+      if (!/^[A-Za-z][A-Za-z' -]*$/.test(NAMES[i][0])) { continue; }
+      re = new RegExp('(^|[^A-Za-z>])(' + NAMES[i][0] + ')(?![A-Za-z])', 'g');
+      h = h.replace(re, '$1<span class="pn" style="color:' + NAMES[i][1] + '">$2</span>');
+    }
+    return h;
+  }
+  function li(e, who, cls, pc) {
+    var c = (e.priv ? ' priv' : '') + (e.bin ? ' bin' : '') + (cls ? ' ' + cls : ''), bar = '', tags = '', i, p = e.ppl || [];
+    if (who) {
+      if (!p.length) { bar = '<i style="height:100%;background:' + FAMC + '"></i>'; }
+      for (i = 0; i < p.length; i++) {
+        bar += '<i style="height:' + (100 / p.length) + '%;background:' + colOf(p[i]) + '"></i>';
+        tags += (i ? '<span style="color:#6b7584">,</span>' : '') + '<span style="color:' + colOf(p[i]) + '">' + esc(p[i]) + '</span>';
+      }
+      if (!p.length && e.who) { tags = esc(e.who); }
+      bar = '<span class="bar">' + bar + '</span>';
+    }
+    return '<li' + (c ? ' class="' + c.replace(/^ /, '') + '"' : '') + '>' + bar + '<span class="t"' + (pc ? ' style="color:' + pc + '"' : '') + '>' + esc(e.t) + '</span><span class="x">' + esc(e.x) +
+      (who && tags ? ' <span class="who">' + tags + '</span>' : '') + '</span></li>';
+  }
+  function list(items, max, empty, who, pc) {
+    if (!items || !items.length) { return '<li class="none">' + empty + '</li>'; }
+    var h = '', i;
+    for (i = 0; i < items.length && i < max; i++) { h += li(items[i], who, '', pc); }
+    if (items.length > max) { h += '<div class="more">+' + (items.length - max) + ' more</div>'; }
+    return h;
+  }
+  /* week cards: drop whole items from the end until the card fits, then say '+N more' (never clip mid-line) */
+  function fitWeek() {
+    var cards = $('week').childNodes, i, wd, ul, lis, total, hidden, more, lim, j;
+    for (i = 0; i < cards.length; i++) {
+      wd = cards[i]; ul = wd.getElementsByTagName('ul')[0]; if (!ul) { continue; }
+      lim = wd.clientHeight - 6;
+      lis = ul.getElementsByTagName('li'); total = lis.length; hidden = 0;
+      more = ul.getElementsByTagName('div')[0];
+      if (more) { total += parseInt(more.innerHTML.replace(/[^0-9]/g, ''), 10) || 0; ul.removeChild(more); }
+      for (j = 0; j < 8 && ul.offsetTop + ul.offsetHeight > lim && lis.length > 1; j++) {
+        ul.removeChild(lis[lis.length - 1]);
+        if (!more) { more = document.createElement('div'); more.className = 'more'; }
+        hidden = total - lis.length; more.innerHTML = '+' + hidden + ' more'; ul.appendChild(more);
+      }
+      if (!hidden && total > lis.length) { if (!more) { more = document.createElement('div'); more.className = 'more'; }
+        more.innerHTML = '+' + (total - lis.length) + ' more'; ul.appendChild(more); }
+    }
+  }
+  /* people columns: on a busy day drop whole items (Tomorrow first) and say '+N more' instead of clipping */
+  function dropLast(ul, min) {
+    var lis = ul ? ul.getElementsByTagName('li') : [], more, n = 0;
+    if (lis.length <= min || (lis.length === 1 && lis[0].className === 'none')) { return false; }
+    more = ul.getElementsByTagName('div')[0];
+    if (more) { n = parseInt(more.innerHTML.replace(/[^0-9]/g, ''), 10) || 0; ul.removeChild(more); }
+    ul.removeChild(lis[lis.length - 1]);
+    more = document.createElement('div'); more.className = 'more'; more.innerHTML = '+' + (n + 1) + ' more'; ul.appendChild(more);
+    return true;
+  }
+  function fitPeople() {
+    var cols = $('people').childNodes, i, j, k, pc, uls, steps;
+    for (i = 0; i < cols.length; i++) {
+      pc = cols[i]; uls = pc.getElementsByTagName('ul');
+      /* order: Tomorrow down to 1, Today down to 2, Tomorrow down to 0, Today down to 1 */
+      steps = [[uls[1], 1], [uls[0], 2], [uls[1], 0], [uls[0], 1]];
+      for (k = 0; k < steps.length; k++) {
+        for (j = 0; j < 8 && pc.scrollHeight > pc.clientHeight + 1; j++) { if (!dropLast(steps[k][0], steps[k][1])) { break; } }
+      }
+    }
+  }
+  window.addEventListener('load', function () { if (data) { render(data); } });
+  /* Message of the Day: family-written, shown as-is but HTML-escaped (nameTint escapes first) */
+  function motd(m) {
+    var t = m && m.text ? String(m.text) : '', el = $('motdt'), track = $('motdtrack'), f = 30, overflow;
+    bodyCls('hasmotd', !!t);
+    if (!t) { el.innerHTML = ''; el.className = 'mt'; return; }
+    el.className = 'mt';
+    el.style.fontSize = f + 'px';
+    el.style.webkitAnimation = 'none';
+    el.style.animation = 'none';
+    el.innerHTML = nameTint(t);
+    overflow = el.scrollWidth - (track ? track.clientWidth : el.parentNode.clientWidth);
+    if (overflow > 4) {
+      el.innerHTML = '<span class="copy">' + nameTint(t) + '</span><span class="copy">' + nameTint(t) + '</span>';
+      el.className = 'mt scroll';
+      el.style.webkitAnimation = '';
+      el.style.animation = '';
+    }
+  }
+  function bins(b) {
+    var el = $('bins'), h, src;
+    bodyCls('hasbins', !!b);
+    if (!b) { el.innerHTML = ''; return; }
+    src = b.source_label || b.source || '';
+    if (b.found && b.next) {
+      h = '<span class="bl">Bins</span><span class="bn">' + esc(b.next) + '</span>';
+      if (b.which) { h += '<span class="bd">' + esc(b.which) + '</span>'; }
+      if (src) { h += '<span class="src">' + esc(src) + '</span>'; }
+    } else {
+      h = '<span class="bl">Bins</span><span class="bn">No collection in the calendar</span>';
+      if (b.usual) { h += '<span class="bd">Usually ' + esc(b.usual) + '</span>'; }
+      if (src) { h += '<span class="src">' + esc(src) + '</span>'; }
+    }
+    el.innerHTML = h;
+  }
+  /* School calendar: even 2-page split when both sides fit; 8s, gentle fade. ?sp=1 freezes a 1-based page. */
+  var sPage = 0, sBounds = [[0, 0]], sFading = false, SINT = 8000;
+  function schoolFreeze() {
+    var m = /[?&]sp=(\d+)/.exec(location.search || '');
+    return m ? Math.max(1, parseInt(m[1], 10)) : 0;
+  }
+  function schoolIn(n) {
+    if (n == null) { return ''; }
+    return n === 0 ? 'today' : (n === 1 ? 'tomorrow' : n + ' days');
+  }
+  function schoolItem(it) {
+    var n = (it.in_days != null) ? it.in_days : it['in'];
+    var lab = it.in_label || (n != null ? schoolIn(n) : '');
+    return '<li><span class="k">' + esc(it.k) + '</span><span class="d">' + esc(it.d) + '</span><span class="x">' + nameTint(it.x) + '</span>' +
+           (lab ? '<span class="in">' + esc(lab) + '</span>' : '') + '</li>';
+  }
+  function schoolOverflows() {
+    var ul = $('schoolcal'), c = ul.parentNode;
+    return (ul.offsetTop + Math.max(ul.offsetHeight, ul.scrollHeight)) > (c.clientHeight - 2);
+  }
+  function maxSchoolFit(items) {
+    var ul = $('schoolcal'), h = '', i, lis, end;
+    for (i = 0; i < items.length; i++) { h += schoolItem(items[i]); }
+    ul.innerHTML = h;
+    ul.style.height = 'auto';
+    lis = ul.getElementsByTagName('li');
+    for (i = 0; i < lis.length; i++) { lis[i].style.display = 'none'; }
+    end = 0;
+    while (end < lis.length) {
+      lis[end].style.display = '';
+      if (schoolOverflows() && end > 0) { lis[end].style.display = 'none'; break; }
+      end++;
+    }
+    return Math.max(1, end);
+  }
+  function paginateSchool(items) {
+    var ul = $('schoolcal'), n, fit, first, start, end, pages = [];
+    if (!items.length) {
+      ul.innerHTML = '<li><span class="x">No school dates this term</span></li>';
+      $('spg').innerHTML = '';
+      return [[0, 1]];
+    }
+    n = items.length;
+    fit = maxSchoolFit(items);
+    first = Math.ceil(n / 2);
+    if (n > 1 && first <= fit && (n - first) > 0 && (n - first) <= fit) {
+      pages = [[0, first], [first, n]];
+    } else {
+      start = 0;
+      while (start < n) {
+        end = Math.min(n, start + fit);
+        if (end === start) { end = start + 1; }
+        pages.push([start, end]);
+        start = end;
+      }
+    }
+    return pages;
+  }
+  function showSchoolPage(page, items) {
+    var ul = $('schoolcal'), lis, i, b, pages = paginateSchool(items);
+    sBounds = pages;
+    if (!pages.length) { return; }
+    if (page >= pages.length) { page = pages.length - 1; }
+    if (page < 0) { page = 0; }
+    sPage = page;
+    lis = ul.getElementsByTagName('li');
+    b = pages[sPage];
+    for (i = 0; i < lis.length; i++) { lis[i].style.display = (i >= b[0] && i < b[1]) ? '' : 'none'; }
+    $('spg').innerHTML = pages.length > 1 ? (sPage + 1) + ' / ' + pages.length : '';
+  }
+  function paintSchoolCal(d, fade) {
+    var items = (d && (d.school_cal || d.coming_up)) || [], ul = $('schoolcal'), frozen = schoolFreeze();
+    function paint() {
+      if (frozen) { sPage = frozen - 1; }
+      showSchoolPage(sPage, items);
+      ul.className = '';
+      sFading = false;
+    }
+    if (fade && !frozen && sBounds.length > 1) {
+      sFading = true;
+      ul.className = 'sfade';
+      setTimeout(paint, 550);
+    } else { paint(); }
+  }
+  function fitHeader() {
+    var wx = $('wx'), ps = wx.getElementsByTagName('div'), per = [], i;
+    for (i = 0; i < ps.length; i++) { if (ps[i].className === 'per') { per.push(ps[i]); ps[i].style.display = ''; } }
+    var dt = document.querySelector('.date'); dt.style.fontSize = '';
+    bodyCls('wx-tight', false);
+    if (wx.scrollWidth > wx.clientWidth + 2) { dt.style.fontSize = '38px'; }
+    if (wx.scrollWidth > wx.clientWidth + 2) { bodyCls('wx-tight', true); }
+    for (i = per.length - 1; i >= 0 && wx.scrollWidth > wx.clientWidth + 2; i--) { per[i].style.display = 'none'; }
+  }
+  /* Notices: page through the full list (overdue first) the same way Headlines and the train strip rotate.
+     Show as many whole rows as fit; advance every 8s with a gentle fade. ?np=1 freezes a 1-based page (preview screenshots). */
+  var nPage = 0, nBounds = [[0, 0]], nFading = false, NINT = 8000;
+  function noticeFreeze() {
+    var m = /[?&]np=(\d+)/.exec(location.search || '');
+    return m ? Math.max(1, parseInt(m[1], 10)) : 0;
+  }
+  function noticeItem(n) {
+    return '<li' + (n.overdue ? ' class="od"' : '') + '><span class="k">' + esc(n.k) + '</span><span class="d">' + esc(n.d) + '</span>' +
+      (n.overdue ? '<span class="ov">Overdue</span>' : '') + '<span class="nx">' + nameTint(n.x) + '</span></li>';
+  }
+  function noticesOverflows() {
+    var ul = $('notices'), c = ul.parentNode;
+    return (ul.offsetTop + Math.max(ul.offsetHeight, ul.scrollHeight)) > (c.clientHeight - 8);
+  }
+  function paginateNotices(items) {
+    var ul = $('notices'), h = '', i, lis, start, end, pages = [];
+    if (!items.length) {
+      ul.innerHTML = '<li><span class="nx">No notices just now</span></li>';
+      $('npg').innerHTML = '';
+      return [[0, 1]];
+    }
+    for (i = 0; i < items.length; i++) { h += noticeItem(items[i]); }
+    ul.innerHTML = h;
+    ul.style.height = 'auto';
+    lis = ul.getElementsByTagName('li');
+    start = 0;
+    while (start < lis.length) {
+      for (i = 0; i < lis.length; i++) { lis[i].style.display = 'none'; }
+      end = start;
+      while (end < lis.length) {
+        lis[end].style.display = '';
+        if (noticesOverflows() && end > start) { lis[end].style.display = 'none'; break; }
+        end++;
+      }
+      if (end === start) { lis[start].style.display = ''; end = start + 1; }
+      pages.push([start, end]);
+      start = end;
+    }
+    return pages;
+  }
+  function showNoticePage(page, items) {
+    var ul = $('notices'), lis, i, b, pages = paginateNotices(items);
+    nBounds = pages;
+    if (!pages.length) { return; }
+    if (page >= pages.length) { page = pages.length - 1; }
+    if (page < 0) { page = 0; }
+    nPage = page;
+    lis = ul.getElementsByTagName('li');
+    b = pages[nPage];
+    for (i = 0; i < lis.length; i++) { lis[i].style.display = (i >= b[0] && i < b[1]) ? '' : 'none'; }
+    $('npg').innerHTML = pages.length > 1 ? (nPage + 1) + ' / ' + pages.length : '';
+  }
+  function paintNotices(d, fade) {
+    var items = (d && d.notices) || [], ul = $('notices'), frozen = noticeFreeze();
+    function paint() {
+      if (frozen) { nPage = frozen - 1; }
+      showNoticePage(nPage, items);
+      ul.className = '';
+      nFading = false;
+    }
+    if (fade && !frozen && nBounds.length > 1) {
+      nFading = true;
+      ul.className = 'nfade';
+      setTimeout(paint, 550);
+    } else { paint(); }
+  }
+  function render(d) {
+    var h = '', i, w = d.weather;
+    setColours(d.colours);
+    motd(d.motd);
+    bins(d.bins || null);
+    trains(d.trains); /* sets body.travel before the people/week cards are fitted */
+    $('date').innerHTML = esc(d.date_long) + '<small>' + esc(d.place) + '</small>';
+    if (w) {
+      for (i = 0; i < w.periods.length; i++) {
+        var tm = String(w.periods[i].time || ''), pre = '';
+        if (tm.indexOf('Tmrw ') === 0) { pre = '<span class="tmrw">Tmrw</span>'; tm = tm.slice(5); }
+        h += '<div class="per"><b>' + pre + esc(tm) + '</b><span>' + w.periods[i].temp + '&deg;</span><i>' + w.periods[i].rain + '%</i></div>';
+      }
+      $('wx').innerHTML = '<div class="wnow"><span class="n">' + (w.now != null ? w.now : w.high) + '&deg;</span><span class="hlstack"><span>High <b>' + w.high + '&deg;</b></span><span>Low <b>' + w.low + '&deg;</b></span></span></div>' +
+        '<div class="wtxt">' + esc(w.summary) + '<small>Rain ' + w.rain_chance + '% &middot; Wind ' + w.wind_mph + ' mph' + (d.sun ? '' : ' &middot; Sunset ' + esc(w.sunset)) + '</small></div>' + astro(d) + h;
+    } else { $('wx').innerHTML = '<div class="wtxt">Weather unavailable</div>' + astro(d); }
+    h = '';
+    for (i = 0; i < d.people.length; i++) {
+      var p = d.people[i];
+      var pcol = colOf(p.name);
+      h += '<div class="pc f1" style="border-left-color:' + rgba(pcol, 0.75) + ';background:' + rgba(pcol, 0.06) + '"><h3 style="color:' + pcol + ';border-bottom-color:' + pcol + '">' + esc(p.name) + '</h3><div class="lab">Today</div><ul>' + list(p.today, 3, 'Nothing booked', false, pcol) +
+        '</ul><div class="lab">Tomorrow</div><ul class="tom">' + list(p.tomorrow, 2, 'Nothing booked', false, pcol) + '</ul></div>';
+    }
+    $('people').innerHTML = h;
+    fitPeople();
+    h = '';
+    var cols = weekCols(d), todayISO = localISODate(), tmrwISO = addDaysISO(todayISO, 1);
+    for (i = 0; i < cols.length; i++) {
+      var wd = cols[i], cls = 'wd f1', iso = wd.date || '';
+      if (iso === todayISO) { cls += ' today'; }
+      else if (iso === tmrwISO) { cls += ' tomorrow'; }
+      if (i && (wd.dow === 'Mon' || (iso && new Date(iso + 'T12:00:00').getDay() === 1))) { cls += ' weekstart'; }
+      h += '<div class="' + cls + '"><h4>' + esc(wd.dow) + ' <span>' + wd.day + '</span></h4><ul' + (wd.items.length <= 2 ? ' class="roomy"' : '') + '>' + list(wd.items, 6, 'Free', true) + '</ul></div>';
+    }
+    $('week').innerHTML = h;
+    fitWeek();
+    scheduleWeekRoll();
+    paintSchoolCal(d, false);
+    paintNotices(d, false);
+    heads();
+    if (d && d.countdown && d.countdown.label) {
+      var xw = $('xwho'); if (xw) { xw.innerHTML = d.countdown.label; }
+    }
+    if (d && d.school_cal_meta && d.school_cal_meta.title) {
+      var st = $('schtitle'); if (st) { st.innerHTML = d.school_cal_meta.title + '<span class="pg" id="spg"></span>'; }
+    }
+    xmas(d.today);
+    fxUpdate(d);
+    fitHeader();
+    motd(d.motd);
+    var st = d.status || {}, age = st.calendar_age_min, gen = d.generated ? d.generated.substr(11, 5) : '--';
+    $('stat').innerHTML = 'Live &middot; updated ' + esc(gen) + ' &middot; calendar ' + calAge(st, age, d.generated) +
+      (w ? ' &middot; weather ' + esc(w.fetched) : '');
+  }
+
+  /* calendar freshness for the footer: "as of HH:MM" (amber) when the last refresh failed or the data is old */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function calAge(st, age, gen) {
+    var a = st.calendar_as_of;
+    if (st.calendar_stale && a && a.length >= 16) {
+      var t = a.substr(11, 5), day = a.substr(0, 10) == (gen || '').substr(0, 10) ? '' : (+a.substr(8, 2)) + ' ' + MON[+a.substr(5, 2) - 1] + ' ';
+      return '<span class="warn">as of ' + esc(day + t) + '</span>';
+    }
+    return age == null ? '<span class="warn">not loaded</span>' : (age < 60 ? age + ' min old' : '<span class="warn">' + Math.round(age / 60) + ' h old</span>');
+  }
+
+  /* ---- headlines: five at a time in the widened bottom slot, rotating every 12 s ---- */
+  var hi0 = 0, HPER = 5;
+  function catTag(it) { var c = /^(NEWS|TECH|FOOD|SPORT)$/.test(it.cat || '') ? it.cat : 'NEWS'; return '<span class="cat ' + c + '">' + c + '</span>'; }
+  function heads() {
+    var n = (data && data.news) || [], h = '', i;
+    if (!n.length) { $('heads').innerHTML = '<li><span class="ht">Headlines unavailable</span></li>'; $('hpg').innerHTML = ''; return; }
+    if (hi0 >= n.length) { hi0 = 0; }
+    for (i = 0; i < HPER && i < n.length; i++) { var it = n[(hi0 + i) % n.length];
+      h += '<li><span class="tg">' + catTag(it) + esc(it.source) + '</span><span class="ht">' + esc(it.title) + '</span></li>'; }
+    $('heads').innerHTML = h;
+    $('hpg').innerHTML = n.length > HPER ? (Math.floor(hi0 / HPER) + 1) + ' / ' + Math.ceil(n.length / HPER) : '';
+  }
+  setInterval(function () { if (data && data.news && data.news.length > HPER) { hi0 = hi0 + HPER; if (hi0 >= data.news.length) { hi0 = 0; } heads(); } }, 12000);
+
+  /* ---- Christmas countdown ---- */
+  function xmas(iso) {
+    var p = (iso || '').split('-'), y, m, dd, t, x, n;
+    if (p.length === 3) { y = +p[0]; m = +p[1] - 1; dd = +p[2]; } else { t = new Date(); y = t.getFullYear(); m = t.getMonth(); dd = t.getDate(); }
+    t = Date.UTC(y, m, dd); x = Date.UTC(y, 11, 25);
+    if (t > x) { x = Date.UTC(y + 1, 11, 25); }
+    n = Math.round((x - t) / 86400000);
+    if (n === 0) { $('xn').innerHTML = 'Merry'; $('xl').innerHTML = 'Christmas!'; }
+    else { $('xn').innerHTML = n; $('xl').innerHTML = (n === 1 ? 'sleep' : 'sleeps') + ' until Christmas' + (n === 1 ? '!' : ''); }
+  }
+  /* ===== seasonal ambient effects + characters (preview 2 Dec 2026) =====
+     Replaces the December-only snow. Client clock only; no new data source; no external assets.
+     URL params (preview/testing only; defaults stay automatic):
+       ?season=winter|spring|summer|autumn   ?special=halloween|bonfire|easter|birthday|christmas
+       ?character=now (+ optional &who=robin|reindeer|bunny|crab|hedgehog|bat)   ?effects=off   (?snow=1 still means winter) */
+  /*PURE-BEGIN*/
+  function fxSeason(m) { return (m === 11 || m <= 1) ? 'winter' : (m <= 4 ? 'spring' : (m <= 7 ? 'summer' : 'autumn')); }
+  function fxEaster(y) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+      g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+      l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      mo = Math.floor((h + l - 7 * m + 114) / 31), dd = ((h + l - 7 * m + 114) % 31) + 1;
+    return { m: mo - 1, d: dd };
+  }
+  /* Good Friday (Easter - 2) to Easter Monday (Easter + 1) */
+  function fxIsEaster(dt) {
+    var y = dt.getFullYear(), e = fxEaster(y), diff = Math.round((Date.UTC(y, dt.getMonth(), dt.getDate()) - Date.UTC(y, e.m, e.d)) / 86400000);
+    return diff >= -2 && diff <= 1;
+  }
+  function fxSpecial(dt, birthday) {
+    var m = dt.getMonth(), dd = dt.getDate();
+    if (birthday) { return 'birthday'; }
+    if (m === 9 && dd === 31) { return 'halloween'; }
+    if (m === 10 && dd === 5) { return 'bonfire'; }
+    if (fxIsEaster(dt)) { return 'easter'; }
+    return '';
+  }
+  /* Birthday today, from data the hub already sends: Notices {k:'Birthday', d:'Today'} (only trusted while the
+     server's date is the client's date) or an all-day item in today's week column whose title says birthday/b'day. */
+  function fxBirthday(d, iso) {
+    var n = (d && d.notices) || [], w = (d && d.week) || [], i, j, it, re = /birthday|b['\u2019]?day/i;
+    if (d && d.today === iso) {
+      for (i = 0; i < n.length; i++) { if (n[i] && n[i].k === 'Birthday' && n[i].d === 'Today') { return true; } }
+    }
+    for (i = 0; i < w.length; i++) {
+      if (w[i] && w[i].date === iso) {
+        for (j = 0; j < (w[i].items || []).length; j++) { it = w[i].items[j]; if (it && it.t === 'All day' && re.test(String(it.x || ''))) { return true; } }
+      }
+    }
+    return false;
+  }
+  /* next character time: about an hour (50-70 min) from now, pushed to 07:00-07:10 if that lands outside 07:00-21:00 */
+  function fxNextChar(now, r1, r2) {
+    var t = new Date(now.getTime() + (50 + r1 * 20) * 60000), h = t.getHours();
+    if (h < 7 || h >= 21) { t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + (h >= 21 ? 1 : 0), 7, Math.floor(r2 * 11), 0); }
+    return t;
+  }
+  /*PURE-END*/
+  function qp(k) { var m = new RegExp('[?&]' + k + '=([^&#]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : ''; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function ri(a, b) { return Math.round(rnd(a, b)); }
+  function ani(parts) { var s = parts.join(','); return '-webkit-animation:' + s + ';animation:' + s + ';'; }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var fxCur = '', fxStarted = false, fxT = 0, fxEnd = 0;
+  var FXB = {
+    winter: function () { /* unchanged look: 45 small white flakes */
+      var h = '', i, sz, dur, dl;
+      for (i = 0; i < 45; i++) {
+        sz = 4 + ri(0, 6); dur = 14 + ri(0, 16); dl = ri(0, 30);
+        h += '<i class="flake" style="left:' + ri(0, 1900) + 'px;width:' + sz + 'px;height:' + sz + 'px;-webkit-animation-duration:' + dur + 's;animation-duration:' + dur + 's;-webkit-animation-delay:-' + dl + 's;animation-delay:-' + dl + 's;opacity:' + (0.25 + Math.random() * 0.4).toFixed(2) + '"></i>';
+      }
+      return h;
+    },
+    spring: function () {
+      var h = '', i, w, c = ['#ffc9de', '#ffe3ee', '#ffb3d1', '#fff4f8'];
+      for (i = 0; i < 28; i++) {
+        w = ri(9, 14);
+        h += '<i class="pt" style="left:' + ri(0, 1900) + 'px;width:' + w + 'px;height:' + Math.round(w * 1.3) + 'px;background:' + pick(c) + ';opacity:' + rnd(0.4, 0.7).toFixed(2) + ';' + ani(['petal ' + ri(17, 30) + 's linear -' + ri(0, 30) + 's infinite']) + '"></i>';
+      }
+      return h;
+    },
+    summer: function () {
+      var h = '', i, v = ['ffa', 'ffb', 'ffc'];
+      for (i = 0; i < 24; i++) {
+        h += '<i class="ff" style="left:' + ri(20, 1880) + 'px;top:' + ri(120, 1040) + 'px;' + ani([pick(v) + ' ' + ri(22, 40) + 's ease-in-out -' + ri(0, 40) + 's infinite', 'glow ' + ri(3, 7) + 's ease-in-out -' + ri(0, 7) + 's infinite']) + '"></i>';
+      }
+      return h;
+    },
+    autumn: function () {
+      var h = '', i, w, c = ['#d97a2b', '#c24a2a', '#e3b23c', '#a05a2c', '#b8501f'];
+      for (i = 0; i < 26; i++) {
+        w = ri(12, 19);
+        h += '<i class="lf" style="left:' + ri(0, 1900) + 'px;width:' + w + 'px;height:' + w + 'px;background:' + pick(c) + ';opacity:' + rnd(0.5, 0.8).toFixed(2) + ';' + ani(['leaf ' + ri(15, 27) + 's linear -' + ri(0, 27) + 's infinite']) + '"></i>';
+      }
+      return h;
+    },
+    halloween: function () {
+      var h = '', i, s;
+      for (i = 0; i < 8; i++) {
+        s = ri(44, 58);
+        h += '<div class="batw" style="top:' + ri(70, 960) + 'px;opacity:.9;' + ani(['batfly ' + ri(19, 30) + 's linear -' + ri(0, 28) + 's infinite' + (i % 2 ? ' reverse' : '')]) + '">' + FXS.bat.replace('width="56" height="30"', 'width="' + s + '" height="' + Math.round(s * 0.54) + '"') + '</div>';
+      }
+      return h;
+    },
+    bonfire: function () {
+      var h = '', i, z, c = ['#ffb347', '#ff7a1a', '#ffd96b', '#ff9a3c'], v = ['spka', 'spkb', 'spkc'];
+      for (i = 0; i < 36; i++) {
+        z = ri(5, 9);
+        h += '<i class="sp" style="left:' + ri(0, 1900) + 'px;width:' + z + 'px;height:' + z + 'px;background:' + pick(c) + ';box-shadow:0 0 10px 3px rgba(255,140,40,.75);' + ani([pick(v) + ' ' + ri(7, 15) + 's ease-out -' + ri(0, 15) + 's infinite']) + '"></i>';
+      }
+      return h;
+    },
+    easter: function () {
+      var h = '', i, a, b, c = [['#ffc9de', '#ffe9a8'], ['#b9e6c9', '#ffd1e0'], ['#bfe0ff', '#fff2a8'], ['#e3cffc', '#c8f0d8'], ['#ffe3a3', '#ffc2d6']];
+      for (i = 0; i < 14; i++) {
+        a = pick(c);
+        h += '<i class="egg" style="left:' + ri(0, 1900) + 'px;width:15px;height:20px;background:linear-gradient(to bottom,' + a[0] + ' 0%,' + a[0] + ' 36%,#fff 36%,#fff 46%,' + a[1] + ' 46%,' + a[1] + ' 100%);opacity:.75;' + ani(['egg ' + ri(19, 32) + 's linear -' + ri(0, 32) + 's infinite']) + '"></i>';
+      }
+      return h;
+    },
+    birthday: function () {
+      var h = '', i, c = ['#ff5c7a', '#ffd23f', '#3ddc97', '#4aa8ff', '#c78bff', '#ff9a3c'];
+      for (i = 0; i < 40; i++) {
+        h += '<i class="cf" style="left:' + ri(0, 1900) + 'px;width:' + ri(6, 8) + 'px;height:' + ri(10, 13) + 'px;background:' + pick(c) + ';opacity:.85;' + ani(['confetti ' + ri(8, 15) + 's linear -' + ri(0, 15) + 's infinite']) + '"></i>';
+      }
+      return h;
+    },
+    christmas: function () {
+      var h = FXB.winter(), i, c = ['#ff5a5a', '#5fe08a', '#ffd86b'];
+      for (i = 0; i < 14; i++) {
+        h += '<i class="tw" style="left:' + ri(20, 1880) + 'px;top:' + ri(110, 1040) + 'px;background:' + pick(c) + ';box-shadow:0 0 12px 4px ' + pick(['rgba(255,90,90,.7)', 'rgba(95,224,138,.7)', 'rgba(255,216,107,.7)']) + ';' + ani(['twk ' + ri(2, 5) + 's ease-in-out -' + ri(0, 5) + 's infinite']) + '"></i>';
+      }
+      return h;
+    }
+  };
+  function fxSeasonNow() { var s = qp('season'); return /^(winter|spring|summer|autumn)$/.test(s) ? s : fxSeason(new Date().getMonth()); }
+  function fxMode(d) {
+    var sp = qp('special'), se = qp('season'), dt = new Date(), iso = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+    if (qp('effects') === 'off') { return 'off'; }
+    if (/^(halloween|bonfire|easter|birthday|christmas)$/.test(sp)) { return sp; }
+    if (/^(winter|spring|summer|autumn)$/.test(se)) { return se; }
+    if (/[?&]snow=1/.test(location.search)) { return 'winter'; }
+    return fxSpecial(dt, fxBirthday(d, iso)) || fxSeason(dt.getMonth());
+  }
+  function fxUpdate(d) {
+    var mode = fxMode(d), box = $('snow');
+    if (mode !== fxCur) { fxCur = mode; box.innerHTML = FXB[mode] ? FXB[mode]() : ''; }
+    if (!fxStarted) {
+      fxStarted = true;
+      if (mode === 'off') { return; }
+      if (qp('character') === 'now') { setTimeout(function () { fxSpawn(true); }, 1200); }
+      fxSchedule();
+    }
+  }
+  function fxSchedule() {
+    var n = new Date(), t = fxNextChar(n, Math.random(), Math.random());
+    clearTimeout(fxT);
+    fxT = setTimeout(function () { fxSpawn(false); fxSchedule(); }, Math.max(1000, t - n));
+  }
+  /* ---- characters: original inline SVG, bottom lane (below the train strip, behind the footer text) ---- */
+  var FXS = {
+    robin: '<svg width="56" height="44" viewBox="0 0 56 44"><path d="M12 26L1 19 3 31Z" fill="#6f5238"/><ellipse cx="27" cy="27" rx="17" ry="12" fill="#9a7551"/><ellipse cx="34" cy="31" rx="11" ry="9" fill="#f07a38"/><path d="M13 27Q23 18 33 26Q25 35 13 31Z" fill="#6f5238"/><circle cx="40" cy="17" r="9.5" fill="#9a7551"/><path d="M38 24Q47 22 49 16Q51 26 41 28Z" fill="#f07a38"/><circle cx="43" cy="14.5" r="2.1" fill="#161616"/><circle cx="43.7" cy="13.8" r=".7" fill="#fff"/><path d="M48 15L56 18 48 20.5Z" fill="#f3c24f"/><path d="M24 38L23 44M30 39L30 44" stroke="#d7b48a" stroke-width="2" stroke-linecap="round"/></svg>',
+    reindeer: '<svg width="170" height="44" viewBox="0 0 170 44"><path d="M6 27Q3 35 10 36L52 36Q62 36 60 26L58 19 45 19Q40 27 28 27Z" fill="#cf3b3b"/><path d="M3 40L58 40Q68 40 66 29" fill="none" stroke="#e9c35a" stroke-width="2.6" stroke-linecap="round"/><path d="M14 36V40M47 36V40" stroke="#e9c35a" stroke-width="2"/><rect x="12" y="17" width="12" height="10" fill="#3aa35c"/><path d="M18 17V27M12 22H24" stroke="#f3e08a" stroke-width="1.5"/><path d="M28 27Q26 12 38 10Q50 12 47 27Z" fill="#8c5a3c"/><path d="M34 10Q38 5 43 10" stroke="#e9c35a" stroke-width="2" fill="none"/><path d="M60 25Q84 21 112 22" stroke="#e9c35a" stroke-width="1.4" fill="none"/><path d="M105 22L99 17 100 27Z" fill="#c79a6b"/><ellipse cx="120" cy="25" rx="17" ry="9" fill="#b07c4d"/><path d="M108 30L106 43M114 33L113 43M128 33L131 43M134 30L138 43" stroke="#8d6038" stroke-width="3" stroke-linecap="round"/><path d="M133 22L142 12 149 16 141 28Z" fill="#b07c4d"/><ellipse cx="150" cy="15" rx="7.5" ry="5.5" transform="rotate(20 150 15)" fill="#b07c4d"/><circle cx="157" cy="17.5" r="2.6" fill="#e84141"/><circle cx="152" cy="13" r="1.2" fill="#161616"/><path d="M146 10L144 4M144 4L141 1M144 5L148 2M151 10L152 4M152 4L155 1" stroke="#e9d3a0" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',
+    bunny: '<svg width="56" height="44" viewBox="0 0 56 44"><circle cx="6" cy="31" r="4.5" fill="#fff"/><ellipse cx="22" cy="31" rx="16" ry="10.5" fill="#f1ece6"/><ellipse cx="35" cy="10" rx="3.2" ry="10" transform="rotate(-10 35 10)" fill="#f1ece6"/><ellipse cx="35" cy="10.5" rx="1.5" ry="7" transform="rotate(-10 35 10)" fill="#f4a9bd"/><ellipse cx="43" cy="10" rx="3.2" ry="10" transform="rotate(12 43 10)" fill="#f1ece6"/><ellipse cx="43" cy="10.5" rx="1.5" ry="7" transform="rotate(12 43 10)" fill="#f4a9bd"/><circle cx="38" cy="26" r="9" fill="#f1ece6"/><circle cx="41.5" cy="24" r="1.6" fill="#222"/><circle cx="46.5" cy="27" r="1.5" fill="#f08aa6"/><circle cx="42" cy="29" r="2" fill="#f7c3d0" opacity=".75"/><ellipse cx="31" cy="42" rx="6" ry="2.6" fill="#e1dad2"/><ellipse cx="12" cy="42" rx="5" ry="2.4" fill="#e1dad2"/></svg>',
+    crab: '<svg width="60" height="44" viewBox="0 0 60 44"><path d="M15 31L5 34 2 41M17 35L8 40 7 44M43 31L53 34 56 41M41 35L50 40 51 44" stroke="#d6492f" stroke-width="2.4" stroke-linecap="round" fill="none"/><g class="cl"><path d="M15 28Q8 26 7 18" stroke="#e4573b" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M7 18Q-1 12 4 6Q6 10 8 10Q10 5 13 8Q13 15 7 18Z" fill="#e4573b"/></g><g class="cr"><path d="M45 28Q52 26 53 18" stroke="#e4573b" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M53 18Q61 12 56 6Q54 10 52 10Q50 5 47 8Q47 15 53 18Z" fill="#e4573b"/></g><ellipse cx="30" cy="31" rx="17" ry="10.5" fill="#e4573b"/><ellipse cx="30" cy="27" rx="12" ry="5" fill="#ef7a5e" opacity=".6"/><path d="M25 22L24 16M35 22L36 16" stroke="#e4573b" stroke-width="2"/><circle cx="24" cy="14.5" r="3.4" fill="#fff"/><circle cx="24.5" cy="14.8" r="1.5" fill="#111"/><circle cx="36" cy="14.5" r="3.4" fill="#fff"/><circle cx="36.5" cy="14.8" r="1.5" fill="#111"/><path d="M26 34Q30 38 34 34" stroke="#7a2415" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
+    hedgehog: '<svg width="64" height="44" viewBox="0 0 64 44"><path d="M5.0 28.0 L10.0 26.1 L5.9 23.1 L11.5 22.4 L8.6 18.6 L14.2 19.2 L12.9 15.0 L18.0 16.7 L18.3 12.4 L22.6 15.2 L24.5 11.1 L27.5 14.7 L30.9 11.3 L32.4 15.4 L36.9 12.8 L36.9 17.2 L42.2 15.7 L40.5 19.8 L46.1 19.6 L43.0 23.2 L48.4 24.1 L44.1 26.9 L49.0 29.1 L44 33 L12 36 Z" fill="#8a6446"/><ellipse cx="27" cy="31" rx="19" ry="9" fill="#5a4332"/><path d="M40 25Q54 26 62 33Q55 40 40 38Z" fill="#dcb892"/><circle cx="61" cy="33" r="2.6" fill="#1b1b1b"/><circle cx="52" cy="31" r="1.8" fill="#1b1b1b"/><circle cx="44" cy="27" r="3.4" fill="#cfa883"/><ellipse cx="21" cy="42" rx="5" ry="2.5" fill="#cfa883"/><ellipse cx="42" cy="42" rx="5" ry="2.5" fill="#cfa883"/></svg>',
+    bat: '<svg width="56" height="30" viewBox="0 0 56 30"><path d="M28 8L25 3 24 10Q16 4 3 8Q9 11 10 17Q14 13 18 19Q22 15 26 22L28 25 30 22Q34 15 38 19Q42 13 46 17Q47 11 53 8Q40 4 32 10L31 3Z" fill="#5a3585" stroke="#ff9a3c" stroke-width=".9" stroke-opacity=".75"/><circle cx="26.5" cy="12" r="1.1" fill="#ffd34d"/><circle cx="29.5" cy="12" r="1.1" fill="#ffd34d"/></svg>'
+  };
+  var FXC = { robin: { g: 'g-robin' }, reindeer: { g: 'g-reindeer' }, bunny: { g: 'g-bunny', pk: 1 }, crab: { g: 'g-crab' }, hedgehog: { g: 'g-hedgehog', pk: 1 }, bat: { g: 'g-bat' } };
+  function fxWho(mode) {
+    var w = qp('who'), s = fxSeasonNow();
+    if (FXC[w]) { return w; }
+    if (mode === 'christmas') { return 'reindeer'; }
+    if (mode === 'halloween') { return 'bat'; }
+    if (mode === 'easter') { return 'bunny'; }
+    if (mode === 'bonfire') { return 'hedgehog'; }
+    if (s === 'winter') { return ((new Date().getMonth() === 11 || qp('season') === 'winter') && Math.random() < 0.5) ? 'reindeer' : 'robin'; }
+    return { spring: 'bunny', summer: 'crab', autumn: 'hedgehog' }[s];
+  }
+  function fxSpawn(force) {
+    var lane = $('chr'), h = new Date().getHours(), who, c, el, peek, rev, dur = 10, gap, fl, sp, lft;
+    if (!lane || lane.firstChild || fxCur === 'off' || (!force && (h < 7 || h >= 21))) { return; }
+    who = fxWho(fxCur); c = FXC[who];
+    peek = false; rev = Math.random() < 0.5;
+    /* free gap between the two footer texts: peek there instead of crossing */
+    fl = document.getElementsByTagName('footer')[0]; sp = fl ? fl.getElementsByTagName('span') : [];
+    if (c.pk && sp.length > 1 && Math.random() < 0.5) {
+      gap = sp[1].offsetLeft - (sp[0].offsetLeft + sp[0].offsetWidth);
+      if (gap > 100) { peek = true; lft = Math.round(fl.offsetLeft + sp[0].offsetLeft + sp[0].offsetWidth + (gap - 64) / 2); }
+    }
+    el = document.createElement('div');
+    el.className = 'chr ' + c.g + (peek ? ' peek' : (rev ? ' rev' : ''));
+    el.innerHTML = '<div class="flip"><div class="hop">' + FXS[who] + '</div></div>';
+    if (peek) { el.style.left = lft + 'px'; el.style.webkitAnimation = 'chrpeek ' + dur + 's ease-in-out forwards'; el.style.animation = 'chrpeek ' + dur + 's ease-in-out forwards'; }
+    else { el.style.webkitAnimation = (rev ? 'chrxr ' : 'chrx ') + dur + 's linear forwards'; el.style.animation = (rev ? 'chrxr ' : 'chrx ') + dur + 's linear forwards'; }
+    lane.appendChild(el); if (!peek) { bodyCls('chr-on', true); }
+    clearTimeout(fxEnd);
+    fxEnd = setTimeout(function () { lane.innerHTML = ''; bodyCls('chr-on', false); }, dur * 1000 + 500);
+  }
+
+  /* ---- v2: sun, moon (lit side drawn from data.moon.illum; northern hemisphere: waxing = lit on the right), air quality ---- */
+  var AQC = {'Good': '#50f0e6', 'Fair': '#50ccaa', 'Moderate': '#f0e641', 'Poor': '#ff7a6b', 'Very poor': '#ff5f9a', 'Extremely poor': '#c99bff'};
+  function moonSvg(m) {
+    var k = Math.max(0, Math.min(1, +m.illum || 0)), wax = !!m.waxing, rx = (Math.abs(1 - 2 * k) * 11).toFixed(2), s2;
+    s2 = k < 0.5 ? (wax ? 0 : 1) : (wax ? 1 : 0);
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2b3342"/>' +
+      '<path d="M12,1 A11,11 0 0 ' + (wax ? 1 : 0) + ' 12,23 A' + rx + ',11 0 0 ' + s2 + ' 12,1 Z" fill="#ece6cc"/></svg>';
+  }
+  var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffc861"/><g stroke="#ffc861" stroke-width="2" stroke-linecap="round">' +
+    '<path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>';
+  function astro(d) {
+    var h = '', a = d.air, c;
+    if (d.moon) { h += '<div class="ar">' + moonSvg(d.moon) + esc(d.moon.name) + (d.moon.soon ? '<small>' + esc(d.moon.soon) + '</small>' : '') + '</div>'; }
+    if (d.sun) { h += '<div class="ar">' + SUN + esc(d.sun.rise) + ' &ndash; ' + esc(d.sun.set) + '<small>' + esc(d.sun.length) + '</small></div>'; }
+    if (a && a.eaqi != null) { c = AQC[a.band] || '#9aa4b2';
+      h += '<div class="ar"><span class="aq" style="border-color:' + c + ';color:' + c + '">AIR ' + esc(a.eaqi) + '</span>' + esc(a.band) + '</div>'; }
+    return h ? '<div class="astro">' + h + '</div>' : '';
+  }
+
+  /* ---- v2: Hometown departures (server only sends them inside the commute windows) ---- */
+  var trPage = 0, trHold = null;
+  function deps(list) {
+    var h = '', i, t, c;
+    if (!list || !list.length) { return '<span class="none">No departures listed</span>'; }
+    for (i = 0; i < list.length; i++) { t = list[i]; c = t.cancelled ? ' cx' : (t.late > 0 ? ' late' : '');
+      h += '<span class="dp' + c + '"><i>' + esc(t.cancelled ? t.t : t.exp) + '</i>' +
+        (t.op ? '<span class="op">' + esc(t.op) + '</span>' : '') +
+        esc(t.to) + (t.plat ? '<em>P' + esc(t.plat) + '</em>' : '') +
+        (t.cancelled ? '<span class="lt">cancelled</span>' : (t.late > 0 ? '<span class="lt">+' + t.late + '</span>' : '')) + '</span>'; }
+    return h;
+  }
+  function trPages(list, size) {
+    var n = (list || []).length;
+    size = Math.max(1, size || 3);
+    return n ? Math.ceil(n / size) : 1;
+  }
+  function trChunk(list, page, size) {
+    var n = (list || []).length, pages, start;
+    size = Math.max(1, size || 3);
+    if (!n || n <= size) { return list || []; }
+    pages = Math.ceil(n / size);
+    start = (page % pages) * size;
+    return list.slice(start, start + size);
+  }
+  function trains(t) {
+    var el = $('trains'), age = null, st, h, size, maxp;
+    bodyCls('travel', !!(t && t.active));
+    trHold = (t && t.active) ? t : null;
+    if (!t || !t.active) { el.innerHTML = ''; return; }
+    if (t.fetched) { age = (Date.now() - Date.parse(t.fetched)) / 60000; }
+    st = t.line_status ? '<span class="' + (/^Good Service$/i.test(t.line_status) ? 'ok' : 'bad') + '">' + esc(t.line_status) + '</span>' : '';
+    if (age !== null && age > 6) { st = '<span class="bad">as of ' + esc(t.fetched.substr(11, 5)) + '</span>'; }
+    if (!t.fetched) {
+      h = '<div class="trl"><b>Trains</b>' + (st || esc(t.station || '')) + '</div>';
+      h += '<div class="trd f1"><span class="none">Train times loading&hellip;</span></div>';
+    } else if (age > 15) {
+      h = '<div class="trl"><b>Trains</b>' + (st || esc(t.station || '')) + '</div>';
+      h += '<div class="trd f1"><span class="none">Train times unavailable just now</span></div>';
+    } else {
+      size = Math.max(1, parseInt(t.page_size, 10) || 3);
+      maxp = Math.max(trPages(t.london, size), trPages(t.west, size));
+      if (trPage >= maxp) { trPage = 0; }
+      h = '<div class="trl"><b>Trains</b>' + (st || esc(t.station || '')) +
+          (maxp > 1 ? '<span class="tpg">' + (trPage + 1) + '/' + maxp + '</span>' : '') + '</div>';
+      h += '<div class="trd f1"><span class="dir">' + esc(t.london_label || 'Eastbound') + '</span>' + deps(trChunk(t.london, trPage, size)) + '</div>';
+      h += '<div class="trd f1"><span class="dir">' + esc(t.west_label || 'Westbound') + '</span>' + deps(trChunk(t.west, trPage, size)) + '</div>';
+    }
+    el.innerHTML = h;
+    fitTrains();
+  }
+  function fitTrains() { /* drop the latest departure(s) rather than clip one mid-word */
+    var b = $('trains').getElementsByTagName('div'), i;
+    for (i = 0; i < b.length; i++) {
+      if (b[i].className.indexOf('trd') < 0) { continue; }
+      while (b[i].scrollWidth > b[i].clientWidth + 1 && b[i].lastChild && b[i].lastChild.className && b[i].lastChild.className.indexOf('dp') === 0 &&
+             b[i].childNodes.length > 2) { b[i].removeChild(b[i].lastChild); }
+    }
+  }
+
+  /* ---- The week's meals, from a shared Apple Note (server reads it read-only) ----
+     This replaced the live-news video panel: the YouTube embed crashed the renderer on the
+     Chromecast (blank/reload loop), and its buttons could not be pressed there anyway, because
+     a cast receiver takes no remote input. ---- */
+  var mealPage = 0;
+  function mealDate(day, i, d) {
+    var iso = day.date || d.today, parts = iso.split('-');
+    var dt = new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]));
+    if (!day.date) { dt.setUTCDate(dt.getUTCDate() + i); }
+    var wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getUTCDay()];
+    return (i === 0 ? 'Tonight · ' : i === 1 ? 'Tomorrow · ' : '') + wd + ' ' + dt.getUTCDate() + ' ' + MON[dt.getUTCMonth()];
+  }
+  function mealsShop(d) {
+    var days = (d.meals || {}).days || [], h = '', i;
+    $('mealwhen').innerHTML = '';
+    if (!days.length) { $('meals').innerHTML = '<div class="mnone">Nothing planned yet</div>'; return; }
+    h = '<div class="mtonight' + (days[0].meal ? '' : ' empty') + '"><b>' + esc(mealDate(days[0],0,d)) + '</b><span>' + esc(days[0].meal || 'Not planned') + '</span></div><ul class="mnext">';
+    for (i = 1; i < days.length; i++) {
+      h += '<li' + (days[i].meal ? '' : ' class="empty"') + '><b>' + esc(mealDate(days[i],i,d)) + '</b><span>' + esc(days[i].meal || 'Not planned') + '</span></li>';
+    }
+    $('meals').innerHTML = h + '</ul>';
+    var box = $('meals'), title = box.querySelector('.mtonight span'), rows = box.querySelectorAll('.mnext li'), f = 30, size = 19;
+    while (title.scrollHeight > 68 && f > 26) { title.style.fontSize = (--f) + 'px'; }
+    function setSize() { for (var j=0;j<rows.length;j++) { rows[j].style.fontSize=size+'px'; } }
+    setSize();
+    while (box.scrollHeight > box.clientHeight + 1 && size > 18) { size -= .5; setSize(); }
+    /* If a full-name plan is too long, show whole rows in explicit rotating pages. */
+    if (box.scrollHeight > box.clientHeight + 1 && rows.length) {
+      var pages = [], start = 0, end, j;
+      while (start < rows.length) {
+        for (j=0;j<rows.length;j++) { rows[j].style.display='none'; }
+        end = start;
+        while (end < rows.length) {
+          rows[end].style.display='flex';
+          if (box.scrollHeight > box.clientHeight + 1 && end > start) { rows[end].style.display='none'; break; }
+          end++;
+        }
+        pages.push([start,end]); start=end;
+      }
+      var page = pages[mealPage % pages.length];
+      for (j=0;j<rows.length;j++) { rows[j].style.display=(j>=page[0] && j<page[1])?'flex':'none'; }
+      $('mealwhen').innerHTML='Days '+((mealPage % pages.length)+1)+' / '+pages.length;
+    }
+  }
+  /* meals card removed in 16 Nov 2026 preview */
+
+  /* ---- data: XHR every 60 s (no fetch() on old webOS) ---- */
+  function load() {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'data.json?t=' + Date.now(), true);
+    x.timeout = 20000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) { return; }
+      if (x.status === 200) {
+        try { data = JSON.parse(x.responseText); lastOk = Date.now(); render(data); } catch (err) { $('stat').innerHTML = '<span class="warn">Data error: ' + esc(err.message) + '</span>'; }
+      }
+    };
+    x.send();
+  }
+  load(); setInterval(load, 60000);
+  setInterval(function () {
+    if (noticeFreeze() || nFading || !data || !data.notices || nBounds.length < 2) { return; }
+    nPage = (nPage + 1) % nBounds.length;
+    paintNotices(data, true);
+  }, NINT);
+  setInterval(function () {
+    if (schoolFreeze() || sFading || !data || !(data.school_cal || data.coming_up) || sBounds.length < 2) { return; }
+    sPage = (sPage + 1) % sBounds.length;
+    paintSchoolCal(data, true);
+  }, SINT);
+  setInterval(function () {
+    var t = trHold, size, maxp;
+    if (!t || !t.active || !t.fetched) { return; }
+    size = Math.max(1, parseInt(t.page_size, 10) || 3);
+    maxp = Math.max(trPages(t.london, size), trPages(t.west, size));
+    if (maxp < 2) { return; }
+    trPage = (trPage + 1) % maxp;
+    trains(t);
+  }, 7000);
+})();
+</script>
+</body></html>

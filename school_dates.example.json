@@ -1,0 +1,20 @@
+{
+  "_help": "Copy to school_dates.json (gitignored) or leave this example in place for a demo. Dates are made-up.",
+  "school": "School",
+  "source": "https://example.invalid/term-dates",
+  "checked": "2026-12-03",
+  "events": [
+    {
+      "date": "2026-12-18",
+      "title": "Last day of term – early finish"
+    },
+    {
+      "date": "2027-01-05",
+      "title": "Start of spring term"
+    },
+    {
+      "date": "2027-02-15",
+      "title": "INSET day"
+    }
+  ]
+}

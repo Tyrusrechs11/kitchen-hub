@@ -1,0 +1,163 @@
+{
+  "_comment": "Copy this file to config.json (gitignored) and edit it for your household. Never put a council property id, API key, or home address in this repository.",
+  "location": {
+    "name": "Hometown",
+    "latitude": 51.5,
+    "longitude": -0.1,
+    "timezone": "Europe/London"
+  },
+  "feeds": {
+    "news": [
+      {
+        "name": "BBC News",
+        "url": "https://feeds.bbci.co.uk/news/rss.xml",
+        "count": 5
+      }
+    ],
+    "sport": [
+      {
+        "name": "BBC Sport - Rugby Union",
+        "url": "https://feeds.bbci.co.uk/sport/rugby-union/rss.xml",
+        "count": 2
+      }
+    ]
+  },
+  "family_filter_words": [
+    "homework",
+    "dentist",
+    "practice"
+  ],
+  "bin_keywords": [
+    "bin",
+    "recycling",
+    "refuse",
+    "garden waste"
+  ],
+  "hub_headlines": {
+    "feeds": [
+      {
+        "cat": "NEWS",
+        "name": "BBC News",
+        "url": "https://feeds.bbci.co.uk/news/rss.xml",
+        "count": 5
+      },
+      {
+        "cat": "TECH",
+        "name": "BBC Technology",
+        "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "count": 3
+      },
+      {
+        "cat": "FOOD",
+        "name": "Guardian Food",
+        "url": "https://www.theguardian.com/food/rss",
+        "count": 2
+      },
+      {
+        "cat": "SPORT",
+        "name": "BBC Rugby",
+        "url": "https://feeds.bbci.co.uk/sport/rugby-union/rss.xml",
+        "count": 2
+      }
+    ],
+    "max_items": 16
+  },
+  "features": {
+    "sun": true,
+    "moon": true,
+    "air": true,
+    "trains": true,
+    "channels": false,
+    "school": true
+  },
+  "trains": {
+    "_help": "Copy into config.json (gitignored) and replace every placeholder. Real stop ids, CRS codes and operator codes identify a place, so they do not belong in this example.",
+    "stop": "HOME_STATION_ID",
+    "station_name": "Hometown",
+    "line": "LINE_ID",
+    "_line_help": "Metro feed line id. LINE_ID is fake. For a TfL feed, use that feed's own line id.",
+    "crs": "HOME_STATION",
+    "ldb_key_file": "~/.config/kitchen-hub/ldb-consumer-key",
+    "ldb_url": "https://api1.raildata.org.uk/1010-live-departure-board-dep1_2/LDBWS/api/20220120/GetDepBoardWithDetails/{CRS}",
+    "_ldb_url_help": "Public national departure-board URL. {CRS} is replaced with trains.crs.",
+    "london_label": "Eastbound",
+    "west_label": "Westbound",
+    "_direction_help": "Labels for the two sides of the train strip. Eastbound and Westbound are generic.",
+    "west_destinations": [
+      "STATION_A",
+      "STATION_B"
+    ],
+    "_west_destinations_help": "Stop ids that count as westbound on the metro feed (for example NaPTAN ids). Replace STATION_A and STATION_B with yours. Any other destination is shown on the eastbound side.",
+    "east_crs": [
+      "STATION_C",
+      "STATION_D"
+    ],
+    "west_crs": [
+      "STATION_E",
+      "STATION_F"
+    ],
+    "_crs_help": "National Rail CRS codes for each direction on the departure board. STATION_C through STATION_F are fake. Fill in the codes for your station's two directions.",
+    "metro_operator": "Metro",
+    "rail_operator": "Rail",
+    "metro_operator_codes": [
+      "OP_A"
+    ],
+    "rail_operator_codes": [
+      "OP_B"
+    ],
+    "metro_operator_match": "",
+    "_operator_help": "Short names drawn on each departure, and the operator codes that select those services. OP_A and OP_B are fake. metro_operator_match is an optional case-insensitive substring used to skip rail-board rows already covered by the metro feed.",
+    "per_direction": 3,
+    "horizon_min": 90,
+    "weekdays_only": false,
+    "windows": [
+      [
+        "06:30",
+        "09:30"
+      ],
+      [
+        "16:00",
+        "19:00"
+      ]
+    ],
+    "refresh_s": 120,
+    "always_show": false,
+    "exclude_crs": []
+  },
+  "school": {
+    "file": "school_dates.json",
+    "lookahead_days": 14,
+    "max_items": 3,
+    "show_next_if_none": true
+  },
+  "school_cal": {
+    "url": "https://example.invalid/school-calendar.ics",
+    "title": "School calendar",
+    "cache": "data/school_cal_cache.json",
+    "cache_fresh_s": 43200,
+    "timeout_s": 12,
+    "refresh_s": 43200
+  },
+  "bins": {
+    "_help": "Leave uprn empty in any file you might share. Store the council property id only in the gitignored config.json on the machine that runs the hub. Never log or serve it.",
+    "uprn": "",
+    "url_template": "https://example.invalid/bincollections?uprn={uprn}",
+    "cache_hours": 12,
+    "morning_cutoff": "12:00",
+    "cache_file": "data/bins_cache.json",
+    "user_agent": "KitchenHub/1.0 (family kitchen display; read-only bin lookup)"
+  },
+  "reminders": {
+    "list": "Family",
+    "cache": "data/reminders_cache.json",
+    "cache_fresh_min": 15,
+    "cache_stale_ok_min": 360,
+    "timeout_s": 45,
+    "refresh_s": 900
+  },
+  "countdown": {
+    "label": "Countdown",
+    "event": "Christmas"
+  },
+  "meals_note_title": "Weekly Meals"
+}

@@ -1,0 +1,31 @@
+{
+  "_help": "Copy to members.json (gitignored). Use whatever display names you like; these stand-ins are for screenshots and tests only.",
+  "members": [
+    {
+      "name": "Parent A",
+      "aliases": [],
+      "colour": "#DAAB4B"
+    },
+    {
+      "name": "Parent B",
+      "aliases": [],
+      "colour": "#C084FC"
+    },
+    {
+      "name": "Child A",
+      "aliases": [],
+      "colour": "#2DD4BF"
+    },
+    {
+      "name": "Child B",
+      "aliases": [],
+      "colour": "#F87171"
+    }
+  ],
+  "whole_family_aliases": [
+    "family",
+    "all",
+    "everyone"
+  ],
+  "family_colour": "#839CB9"
+}

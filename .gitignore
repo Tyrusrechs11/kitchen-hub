@@ -1,0 +1,33 @@
+# Household-specific (never commit)
+config.json
+members.json
+school_dates.json
+.env
+*.key
+*credentials*
+*secret*
+
+# Runtime
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+calendar_raw.txt
+.cast.lock
+venv/
+venv-*/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Tooling / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local backups and unsanitised copies
+*.bak
+*.bak-*
+backups/
